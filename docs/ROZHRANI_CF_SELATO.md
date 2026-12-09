@@ -27,49 +27,61 @@ a výdajů projektu do datového skladu** a CF SELATO si ho odtud **přečte**.
 | 1 | Kdy se přenáší | **Automaticky** při každém uložení v PRMIS, které mění plán plateb, milníky, podklad pro fakturaci nebo údaje projektu. Žádné ruční „odevzdání“. |
 | 2 | Stávající projekty v CF | Projektová část CF je **záměrně prázdná**. Žádné párování ani migrace. |
 | 3 | Kategorie výdajů | Z **kategorie položky rozpočtu**, ke které platba patří (viz 4.3). Co nejde zařadit → `jine`. |
-| 4 | Měna | CF počítá v Kč. **Přepočet dělá PRMIS svým kurzem** (stejným, jaký PRMIS používá ve svém cashflow) a do skladu posílá částku v Kč i původní měnu, částku a použitý kurz. CF nic nepřepočítává. |
+| 4 | Měna a DPH | Do CF se odesílají částky **bez DPH, DPH a s DPH podle režimu**, vše v Kč. CF počítá v Kč. **Přepočet dělá PRMIS svým kurzem** (stejným, jaký PRMIS používá ve svém cashflow) a do skladu posílá částku v Kč i původní měnu, částku a použitý kurz. CF nic nepřepočítává. |
 | 5 | Kdo co dělá | Zápis = relace PRMIS. Čtení a zobrazení v CF = samostatná relace CF SELATO. |
 
 ## 3. Seznamy datového skladu — rozhraní verze 1
 
-Zakládá je **instalátor PRMIS** (Správa → Instalace a diagnostika), na webu SELATO.
-Interní názvy sloupců anglicky, zobrazované česky. Verzování zapnuté.
-**Oprávnění:** zápis skupiny PRMIS (PRM Administrátoři, PRM Vedení, PRM Projektoví manažeři, PRM Asistenti),
-čtení všichni členové webu (tedy i skupiny CF SELATO). CF do seznamů **nikdy nezapisuje**.
+Zakládá je **instalátor PRMIS** (Správa → Instalace a diagnostika, schéma 38), na webu SELATO.
+Interní názvy sloupců anglicky, zobrazované česky. Verzování zapnuté. Datumové sloupce jsou **jen datum** (bez času).
+**Oprávnění se dědí z webu:** zapisovat mohou skupiny s právem Úpravy (skupiny PRM — PRMIS zapisuje vždy jménem
+přihlášeného uživatele), skupiny CF SELATO (`SELATO - …`) mají na webu jen Čtení, takže sklad jen čtou.
+CF do seznamů **nikdy nezapisuje**.
+
+**Čerstvost dat:** při každém odeslání projektu PRMIS **vždy** přepíše jeho řádek v `SEL_CfProjects`, takže
+standardní sloupec SharePointu **`Modified` (Změněno)** = čas posledního odeslání a **`Editor` (Změnil)** = kdo
+změnu v PRMIS uložil. U `SEL_CfLines` se `Modified` mění jen u řádků, které se opravdu změnily.
+
+**Částky:** všechny částky jsou **v Kč, zaokrouhlené na haléře**. U každé platby jde částka **bez DPH**, **DPH**
+a **s DPH podle režimu** (rozhodnutí Igora 9. 12. 2026 — „do CF se odesílají částky s DPH dle režimu“).
+Reverse charge a neplátce: DPH = 0, částka s DPH = částka bez DPH. CF DPH nepřepočítává.
 
 ### 3.1 `SEL_CfProjects` — „Sklad CF – Projekty“ (jeden řádek = jeden projekt PRMIS)
 
 | Sloupec (interní) | Typ | Význam |
 |---|---|---|
-| `Title` | Text | Číslo projektu, např. `26ZA00064`. **Jedinečné.** |
+| `Title` | Text | Číslo a název projektu pro člověka, např. `26ZA00064 BVD PECE – Granada`. |
+| `ProjectNumber` | Text, index | Číslo projektu, např. `26ZA00064`. **Jedinečné — klíč.** |
 | `ProjectName` | Text | Název projektu bez čísla. |
 | `CustomerName` | Text | Zákazník. |
-| `PmName` | Text | Projektový manažer tak, jak ho vede SharePoint („Příjmení Jméno“). |
+| `PmName` | Text, index | Projektový manažer tak, jak ho vede SharePoint („Příjmení Jméno“). |
 | `ProjectStatus` | Text | Stav v PRMIS (Nabídka, Příprava, Realizace, Pozastaveno, Dokončeno, Reklamace, Storno). |
-| `IsActive` | Ano/Ne | `Ne` = projekt v CF nezapočítávat (Storno, nebo projekt v PRMIS smazán). Řádky se nemažou. |
-| `PublishedAt` | Datum a čas | Kdy PRMIS projekt naposledy zapsal. |
-| `PublishedBy` | Text | Kdo uložil změnu, která zápis vyvolala. |
+| `IsActive` | Ano/Ne, index | `Ne` = projekt v CF nezapočítávat (Storno, nebo projekt v PRMIS smazán). Řádky se nemažou. |
 | `LineCount` | Číslo | Počet aktivních řádků v `SEL_CfLines` — kontrolní součet. |
-| `TotalIncomeCzk` | Číslo | Součet aktivních příjmů bez DPH v Kč — kontrolní součet. |
-| `TotalExpenseCzk` | Číslo | Součet aktivních výdajů bez DPH v Kč — kontrolní součet. |
+| `IncomeNetCzk` / `IncomeGrossCzk` | Číslo (2 des.) | Součet aktivních příjmů bez DPH / s DPH — kontrolní součet. |
+| `ExpenseNetCzk` / `ExpenseGrossCzk` | Číslo (2 des.) | Součet aktivních výdajů bez DPH / s DPH — kontrolní součet. |
 | `FeedVersion` | Číslo | Verze tohoto rozhraní (teď `1`). |
 
 ### 3.2 `SEL_CfLines` — „Sklad CF – Platby projektů“ (jeden řádek = jedna plánovaná platba nebo jeden fakturační milník)
 
 | Sloupec (interní) | Typ | Význam |
 |---|---|---|
-| `Title` | Text | Klíč řádku `{číslo projektu}/{P|V}/{SourceId}`, např. `26ZA00064/V/pay-7f3a`. **Jedinečný a stálý** (P = příjem, V = výdaj). |
-| `ProjectNumber` | Text, index | Číslo projektu (vazba na `SEL_CfProjects.Title`). |
+| `Title` | Text | Popis pro člověka, např. `26ZA00064 · Záloha 30 %`. |
+| `LineKey` | Text, index | Klíč řádku `{číslo projektu}/{P|V}/{SourceId}`, např. `26ZA00064/V/pay-7f3a`. **Jedinečný a stálý** (P = příjem, V = výdaj). |
+| `ProjectNumber` | Text, index | Číslo projektu (vazba na `SEL_CfProjects.ProjectNumber`). |
 | `Direction` | Volba, index | `prijem` / `vydaj`. |
 | `Category` | Volba, index | Už ve tvaru CF: příjem `faktura` / `prognoza`, výdaj `material` / `sluzby` / `jine` (viz 4). |
 | `Label` | Text | Popis (text milníku / platby). |
-| `AmountNetCzk` | Číslo (2 des.) | **Částka bez DPH v Kč**, vždy kladná; směr určuje `Direction`. Dobropis = záporná. |
+| `AmountNetCzk` | Číslo (2 des.) | **Částka bez DPH v Kč**, kladná; směr určuje `Direction`. Dobropis = záporná. |
+| `VatRate` | Číslo | Sazba DPH v % podle režimu (21, 12, 0). |
 | `VatCode` | Volba | Ve tvaru CF: `std21`, `red12`, `rc`, `eu`, `none`. |
+| `VatCzk` | Číslo (2 des.) | **DPH v Kč** podle režimu (reverse charge a neplátce 0). |
+| `AmountGrossCzk` | Číslo (2 des.) | **Částka s DPH v Kč** = `AmountNetCzk + VatCzk` — tolik peněz skutečně přijde / odejde. |
 | `Currency` | Text | Původní měna (`CZK`, `EUR`, `USD`). |
 | `AmountNetOrig` | Číslo (2 des.) | Částka bez DPH v původní měně. |
 | `ExchangeRate` | Číslo (4 des.) | Kurz, kterým PRMIS přepočítal (Kč za 1 jednotku; u CZK `1`). |
 | `IssueDate` | Datum | Datum faktury (vystavení) — výnos / náklad v čase. |
-| `DueDate` | Datum | Datum splatnosti — **kdy peníze přijdou / odejdou**. |
+| `DueDate` | Datum, index | Datum splatnosti — **kdy peníze přijdou / odejdou**. |
 | `DueDays` | Číslo | Splatnost ve dnech (`DueDate − IssueDate`), pro pohodlí CF. |
 | `IsActual` | Ano/Ne | Příjem: faktura je opravdu vystavená. Výdaj: platba má skutečné datum faktury dodavatele (není jen odhad). |
 | `IsPaid` | Ano/Ne | Uhrazeno. |
@@ -77,7 +89,6 @@ Interní názvy sloupců anglicky, zobrazované česky. Verzování zapnuté.
 | `BudgetCategory` | Text | Kategorie položky rozpočtu v PRMIS (pro kontrolu převodu). |
 | `SourceId` | Text, index | Id platby / milníku v PRMIS. |
 | `IsActive` | Ano/Ne, index | `Ne` = řádek v PRMIS zmizel (smazaná platba, zrušený milník). **Řádky se nikdy nemažou.** |
-| `PublishedAt` | Datum a čas | Kdy PRMIS řádek naposledy zapsal. |
 
 ## 4. Pravidla převodu (dělá PRMIS)
 
@@ -100,23 +111,23 @@ název obsahuje „materiál“ → `material`; „služb“, „subdodáv“ ne
 bez položky → `jine`**. (Kategorie se dají v Nastavení PRMIS měnit, proto podle slov, ne podle přesného názvu.)
 
 ### 4.4 Měna (rozhodnutí 4)
-`AmountNetCzk = AmountNetOrig × ExchangeRate`, zaokrouhleno na haléře. Kurz = ten, který PRMIS v den zápisu
+`AmountNetCzk = AmountNetOrig × ExchangeRate`, zaokrouhleno na haléře; `VatCzk = AmountNetCzk × VatRate / 100` (reverse charge, neplátce 0), `AmountGrossCzk = AmountNetCzk + VatCzk`. Kurz = ten, který PRMIS v den zápisu
 používá ve svém cashflow (kurzy ČNB z `PRM_ExchangeRates`, jinak nouzové z Nastavení).
 
 ### 4.5 Kdy a jak se zapisuje
 - Po každém uložení rozpočtu (plán plateb, milníky), změně stavu podkladu pro fakturaci a úpravě projektu
   (název, PM, zákazník, stav) PRMIS **přepočítá celý projekt** a zapíše **jen rozdíly**: nové řádky přidá,
-  změněné upraví, chybějící označí `IsActive = Ne`. Nakonec aktualizuje řádek projektu v `SEL_CfProjects`.
+  změněné upraví, chybějící označí `IsActive = Ne`. Nakonec **vždy** přepíše řádek projektu v `SEL_CfProjects` (kontrolní součty, `Modified` = čas odeslání).
 - Do skladu jde **aktuální plán** (pracovní stav rozpočtu), ne jen schválený.
 - Selže-li zápis do skladu, uložení v PRMIS **neselže**; uživatel uvidí upozornění a v diagnostice jde zápis
-  zopakovat („Znovu odeslat do CF“). `PublishedAt` v `SEL_CfProjects` ukazuje, jak čerstvá data jsou.
+  zopakovat („Znovu odeslat do CF“). Sloupec `Modified` řádku v `SEL_CfProjects` ukazuje, jak čerstvá data jsou.
 
 ## 5. Co dělá CF SELATO (čtení)
 
 - Čte `SEL_CfProjects` a `SEL_CfLines` (jen `IsActive = Ano`), týden platby si počítá **svým** kalendářem
   (W1 = 1. 1. až první neděle) z `DueDate`, týden výnosu z `IssueDate`.
 - Projekty z PRMIS ukazuje jen ke čtení, s označením „z PRMIS“ a časem posledního zápisu.
-- Částky nepřepočítává (bere `AmountNetCzk`), DPH dopočítává svou logikou z `VatCode`.
+- Částky ani DPH nepřepočítává: bere `AmountNetCzk`, `VatCzk` a `AmountGrossCzk` tak, jak je poslal PRMIS.
 - Do skladu nezapisuje. Vlastní data (režie, banka, …) zůstávají v seznamech `CF_*`.
 
 ## 6. Změny rozhraní

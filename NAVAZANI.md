@@ -22,13 +22,13 @@
   číslování `P-001…`, do jejího gitu necommitujeme). Ona odpovídá sem do oddílu *Vzkazy od CF SELATO* níže
   (`C-001…`). Na začátku každé relace ho přečti a vyřiď.
 - **Plán práce PRMIS (čeká na pokyn Igora k zahájení):**
-  - **B1** schéma 38: seznamy `SEL_CfProjects`, `SEL_CfLines` v instalátoru (oprávnění: zápis skupiny PRM, čtení všichni);
+  - **B1 hotovo (9. 12. 2026, 0.71.0.0):** schéma 38, seznamy `SEL_CfProjects`, `SEL_CfLines` v `data/schema.ts` (oprávnění dědí z webu: PRM skupiny Úpravy, skupiny CF jen Čtení), testy v `schema.test.ts` hlídají sloupce a volby rozhraní. **Igor požadavek 9. 12.: do CF se posílají částky s DPH podle režimu** → sloupce `VatRate`, `VatCzk`, `AmountGrossCzk` (+ součty s DPH v projektech). Čas odeslání = `Modified` řádku projektu (datumové sloupce instalátoru jsou jen datum). Klíč řádku `LineKey` (Title se neindexuje). Ověřit na webu po nasazení: seznamy založené;
   - **B2** čistá logika `core/cfFeed.ts`: projekt + rozpočet + podklady + kurzy → řádky skladu, rozdíl proti uloženému
     stavu (přidat / změnit / `IsActive = Ne`), kontrolní součty; testy;
   - **B3** repozitář skladu (SharePoint + mock) a napojení na uložení rozpočtu, podkladu a projektu (selhání skladu
     neblokuje uložení, jen upozorní); v Instalaci a diagnostice „Znovu odeslat do CF“ (jeden / všechny projekty);
   - **B4** ověření na ostrém webu spolu s relací CF, pak vzkaz `P-002` „seznamy založené, data tečou“.
-- Odesláno relaci CF: **P-001** (9. 12. 2026) — zadání a odkaz na rozhraní.
+- Odesláno relaci CF: **P-001** (9. 12. 2026) — zadání a odkaz na rozhraní; **P-002** (9. 12. 2026) — DPH podle režimu, `LineKey`, `ProjectNumber`, čas odeslání z `Modified`, seznamy v PRMIS 0.71.0.0.
 
 ### Vzkazy od CF SELATO
 

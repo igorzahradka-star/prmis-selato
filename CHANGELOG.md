@@ -5,6 +5,10 @@ Datum ve tvaru den. měsíc. rok.
 
 ---
 
+## 0.71.0 — 9. 12. 2026 — Datový sklad pro CF SELATO (schéma 38)
+
+- **Schéma 38:** dva nové seznamy datového skladu pro propojení s CF SELATO — **Sklad CF – Projekty** (`SEL_CfProjects`) a **Sklad CF – Platby projektů** (`SEL_CfLines`, částky v Kč bez DPH, DPH a s DPH podle režimu). Rozhraní: `docs/ROZHRANI_CF_SELATO.md`. Po nasazení spusťte **Správa → Instalace a diagnostika**, seznamy se založí. Zatím zůstávají prázdné — plnit je začne další verze. Nic se nemaže ani nemění.
+
 ## 0.70.3 — 9. 12. 2026 — Nový zákazník přímo z formuláře
 
 - V poli **Zákazník** (založení a úprava projektu) a v polích **Odběratel** a **Objednatel** (podklad pro fakturaci) je první položkou nabídky **„+ Založit nového…“**. Otevře dialog nad rozepsaným formulářem (IČO s dotažením z ARES, název, DIČ, adresa; druh partnera předvyplněný jako zákazník). **Zrušit** vrátí zpět beze ztráty rozepsaných údajů, po založení je nový partner rovnou vybraný. Napsaný název se do dialogu předvyplní. Objednávka, rozpočet a katalog tuto možnost (dodavatel) už měly. Beze změny schématu.

@@ -20,7 +20,7 @@ import { ALL_MODULES, AppModule, AppModules, withEnabledModules } from '../core/
  * Verze schématu. Ukládá se do PRM_Settings pod klíčem `schemaVersion`.
  * Průvodce porovná uloženou verzi s touto a nabídne doplnění rozdílu.
  */
-export const SCHEMA_VERSION = 37;
+export const SCHEMA_VERSION = 38;
 
 /** Typ sloupce v SharePointu. */
 export type FieldType =
@@ -595,6 +595,73 @@ const FIN_SETTINGS: ListDef = {
   ]
 };
 
+// --- Datový sklad pro CF SELATO (schéma 38) ---------------------------------------------------------------------
+// Rozhraní je závazné: docs/ROZHRANI_CF_SELATO.md. PRMIS zapisuje, CF SELATO jen čte. Sloupce nikdy nemazat ani
+// nepřejmenovávat — čte je jiná aplikace. Oprávnění se dědí z webu (skupiny CF tam mají jen Čtení).
+
+/** Kategorie řádku skladu — přímo ve tvaru CF SELATO (příjmy faktura/prognoza, výdaje material/sluzby/jine). */
+export const CF_FEED_CATEGORIES = ['faktura', 'prognoza', 'material', 'sluzby', 'jine'];
+/** Kódy DPH ve tvaru CF SELATO. */
+export const CF_FEED_VAT_CODES = ['std21', 'red12', 'rc', 'eu', 'none'];
+
+const SEL_CF_PROJECTS: ListDef = {
+  name: 'SEL_CfProjects',
+  title: 'Sklad CF – Projekty',
+  description: 'Datový sklad pro CF SELATO: projekty z PRMIS. Zapisuje jen PRMIS, CF SELATO čte. Nic needitovat ručně.',
+  kind: 'list',
+  site: 'PRM',
+  versioning: true,
+  fields: [
+    { name: 'ProjectNumber', title: 'Číslo projektu', type: 'Text', required: true, indexed: true, description: 'Klíč — jedinečné.' },
+    { name: 'ProjectName', title: 'Název projektu', type: 'Text' },
+    { name: 'CustomerName', title: 'Zákazník', type: 'Text' },
+    { name: 'PmName', title: 'Projektový manažer', type: 'Text', indexed: true, description: 'Příjmení Jméno, jak je v SharePointu.' },
+    { name: 'ProjectStatus', title: 'Stav projektu', type: 'Text' },
+    { name: 'IsActive', title: 'Započítávat v CF', type: 'Boolean', defaultValue: '1', indexed: true, description: 'Ne = storno nebo smazaný projekt; řádky se nemažou.' },
+    { name: 'LineCount', title: 'Počet řádků', type: 'Number', decimals: 0, description: 'Kontrolní součet aktivních řádků ve Sklad CF – Platby projektů.' },
+    { name: 'IncomeNetCzk', title: 'Příjmy bez DPH (Kč)', type: 'Number', decimals: 2 },
+    { name: 'IncomeGrossCzk', title: 'Příjmy s DPH (Kč)', type: 'Number', decimals: 2 },
+    { name: 'ExpenseNetCzk', title: 'Výdaje bez DPH (Kč)', type: 'Number', decimals: 2 },
+    { name: 'ExpenseGrossCzk', title: 'Výdaje s DPH (Kč)', type: 'Number', decimals: 2 },
+    { name: 'FeedVersion', title: 'Verze rozhraní', type: 'Number', decimals: 0 }
+  ]
+};
+
+const SEL_CF_LINES: ListDef = {
+  name: 'SEL_CfLines',
+  title: 'Sklad CF – Platby projektů',
+  description:
+    'Datový sklad pro CF SELATO: plán plateb dodavatelům a fakturační milníky projektů z PRMIS, v Kč bez DPH, DPH a s DPH. ' +
+    'Zapisuje jen PRMIS, CF SELATO čte. Nic needitovat ručně, řádky se nemažou (zrušené mají Aktivní = Ne).',
+  kind: 'list',
+  site: 'PRM',
+  versioning: true,
+  fields: [
+    { name: 'LineKey', title: 'Klíč řádku', type: 'Text', required: true, indexed: true, description: '{číslo projektu}/{P|V}/{id v PRMIS} — jedinečný a stálý.' },
+    { name: 'ProjectNumber', title: 'Číslo projektu', type: 'Text', required: true, indexed: true },
+    { name: 'Direction', title: 'Směr', type: 'Choice', choices: ['prijem', 'vydaj'], indexed: true },
+    { name: 'Category', title: 'Kategorie CF', type: 'Choice', choices: CF_FEED_CATEGORIES, indexed: true },
+    { name: 'Label', title: 'Popis', type: 'Text' },
+    { name: 'AmountNetCzk', title: 'Částka bez DPH (Kč)', type: 'Number', decimals: 2 },
+    { name: 'VatRate', title: 'Sazba DPH (%)', type: 'Number', decimals: 0 },
+    { name: 'VatCode', title: 'Kód DPH', type: 'Choice', choices: CF_FEED_VAT_CODES },
+    { name: 'VatCzk', title: 'DPH (Kč)', type: 'Number', decimals: 2 },
+    { name: 'AmountGrossCzk', title: 'Částka s DPH (Kč)', type: 'Number', decimals: 2, description: 'Tolik peněz skutečně přijde / odejde (podle režimu DPH).' },
+    { name: 'Currency', title: 'Původní měna', type: 'Text' },
+    { name: 'AmountNetOrig', title: 'Částka bez DPH v původní měně', type: 'Number', decimals: 2 },
+    { name: 'ExchangeRate', title: 'Kurz (Kč za jednotku)', type: 'Number', decimals: 4 },
+    { name: 'IssueDate', title: 'Datum faktury', type: 'DateTime' },
+    { name: 'DueDate', title: 'Splatnost', type: 'DateTime', indexed: true },
+    { name: 'DueDays', title: 'Splatnost (dnů)', type: 'Number', decimals: 0 },
+    { name: 'IsActual', title: 'Skutečná faktura', type: 'Boolean', defaultValue: '0' },
+    { name: 'IsPaid', title: 'Uhrazeno', type: 'Boolean', defaultValue: '0' },
+    { name: 'PaidDate', title: 'Datum úhrady', type: 'DateTime' },
+    { name: 'BudgetCategory', title: 'Kategorie rozpočtu', type: 'Text' },
+    { name: 'SourceId', title: 'Id v PRMIS', type: 'Text', indexed: true },
+    { name: 'IsActive', title: 'Aktivní', type: 'Boolean', defaultValue: '1', indexed: true, description: 'Ne = platba nebo milník v PRMIS zmizel.' }
+  ]
+};
+
 const FIN_CF_SUBMISSIONS: ListDef = {
   name: 'FIN_CFSubmissions',
   title: 'FIN – Odevzdané CF',
@@ -953,7 +1020,9 @@ export const LISTS: ListDef[] = [
   FIN_COMPANY_CASH_ITEMS,
   FIN_BANK_BALANCES,
   FIN_SETTINGS,
-  FIN_CF_SUBMISSIONS
+  FIN_CF_SUBMISSIONS,
+  SEL_CF_PROJECTS,
+  SEL_CF_LINES
 ];
 
 /** Seznamy pro jeden web; seznamy vypnutých modulů (`modules`) se vynechají. */

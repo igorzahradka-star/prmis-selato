@@ -180,3 +180,47 @@ describe('instalátor a vypnuté moduly', () => {
     );
   });
 });
+
+describe('datový sklad pro CF SELATO (rozhraní docs/ROZHRANI_CF_SELATO.md, verze 1)', () => {
+  const list = (name: string): ListDef => LISTS.filter((l) => l.name === name)[0];
+  const fieldNames = (name: string): string[] => list(name).fields.map((f) => f.name);
+
+  it('oba seznamy jsou na webu SELATO (PRM) s historií verzí', () => {
+    ['SEL_CfProjects', 'SEL_CfLines'].forEach((n) => {
+      expect(list(n)).toBeDefined();
+      expect(list(n).site).toBe('PRM');
+      expect(list(n).versioning).toBe(true);
+      expect(list(n).module).toBeUndefined();
+    });
+    expect(SCHEMA_VERSION).toBeGreaterThanOrEqual(38);
+  });
+
+  it('projekty mají všechny sloupce rozhraní', () => {
+    expect(fieldNames('SEL_CfProjects')).toEqual([
+      'ProjectNumber', 'ProjectName', 'CustomerName', 'PmName', 'ProjectStatus', 'IsActive',
+      'LineCount', 'IncomeNetCzk', 'IncomeGrossCzk', 'ExpenseNetCzk', 'ExpenseGrossCzk', 'FeedVersion'
+    ]);
+  });
+
+  it('platby mají všechny sloupce rozhraní včetně DPH a částky s DPH', () => {
+    expect(fieldNames('SEL_CfLines')).toEqual([
+      'LineKey', 'ProjectNumber', 'Direction', 'Category', 'Label', 'AmountNetCzk', 'VatRate', 'VatCode', 'VatCzk',
+      'AmountGrossCzk', 'Currency', 'AmountNetOrig', 'ExchangeRate', 'IssueDate', 'DueDate', 'DueDays', 'IsActual',
+      'IsPaid', 'PaidDate', 'BudgetCategory', 'SourceId', 'IsActive'
+    ]);
+  });
+
+  it('volby odpovídají hodnotám CF SELATO', () => {
+    const choices = (field: string): string[] | undefined => list('SEL_CfLines').fields.filter((f) => f.name === field)[0].choices;
+    expect(choices('Direction')).toEqual(['prijem', 'vydaj']);
+    expect(choices('Category')).toEqual(['faktura', 'prognoza', 'material', 'sluzby', 'jine']);
+    expect(choices('VatCode')).toEqual(['std21', 'red12', 'rc', 'eu', 'none']);
+  });
+
+  it('klíče a filtrované sloupce mají index', () => {
+    expect(indexedFields(list('SEL_CfProjects')).map((f) => f.name)).toEqual(expect.arrayContaining(['ProjectNumber', 'IsActive']));
+    expect(indexedFields(list('SEL_CfLines')).map((f) => f.name)).toEqual(
+      expect.arrayContaining(['LineKey', 'ProjectNumber', 'Direction', 'IsActive', 'DueDate', 'SourceId'])
+    );
+  });
+});
