@@ -28,6 +28,8 @@ import { AppSettings } from '../../../core/settings';
 import { CurrentUser, Role } from '../../../core/types';
 import { actingUser, canSeeOverhead, isReaderOnly } from '../../../core/roles';
 import { withRoleGuards } from '../../../data/roleGuards';
+import { CfFeedSync, withCfFeedSync } from '../../../data/cfFeedSync';
+import { CfSyncNotice } from '../../../ui/components/CfSyncNotice';
 import { setPhotoDefaults } from '../../../features/diary/imageUtils';
 import { isRouteAllowed, isRouteEnabled } from '../../../ui/layout/navigation';
 import { ENTITY } from '../../../config/entity';
@@ -75,7 +77,18 @@ export const PrmApp: React.FC<IPrmAppProps> = ({ repos, dataSource, financeSiteU
   // Role se berou z uživatele (i při zkoušení role); musí být nad prvním return (pravidlo hooků).
   const effectiveUser = user ? actingUser(user, actAs) : undefined;
   const hideOverhead = effectiveUser ? !canSeeOverhead(effectiveUser.roles) : true;
-  const guardedRepos = React.useMemo(() => withRoleGuards(repos, { hideOverhead }), [repos, hideOverhead]);
+  // Po každé změně plánu plateb, milníků, podkladů, harmonogramu nebo projektu se projekt sám odešle do skladu CF SELATO.
+  const cfSync = React.useMemo(() => new CfFeedSync(repos), [repos]);
+  const syncedRepos = React.useMemo(() => withCfFeedSync(repos, cfSync), [repos, cfSync]);
+  const guardedRepos = React.useMemo(() => withRoleGuards(syncedRepos, { hideOverhead }), [syncedRepos, hideOverhead]);
+  // Při odchodu ze stránky odeslat, co ještě čeká na pauzu.
+  React.useEffect(() => {
+    const flush = (): void => {
+      cfSync.flush().catch(() => undefined);
+    };
+    window.addEventListener('pagehide', flush);
+    return () => window.removeEventListener('pagehide', flush);
+  }, [cfSync]);
 
   const load = React.useCallback(async (): Promise<void> => {
     // Nastavení musí být první — jsou v něm názvy skupin, podle kterých
@@ -136,13 +149,17 @@ export const PrmApp: React.FC<IPrmAppProps> = ({ repos, dataSource, financeSiteU
     repos: guardedRepos,
     dataSource,
     financeSiteUrl,
-    reloadSettings
+    reloadSettings,
+    cfSync
   };
 
   return (
     <ThemeProvider theme={resTheme}>
       <AppContext.Provider value={value}>
-        <AppShell route={route}>{renderRoute(isRouteAllowed(route.name, reader) && isRouteEnabled(route.name, ENTITY.modules) ? route : { name: RouteName.Dashboard })}</AppShell>
+        <AppShell route={route}>
+          <CfSyncNotice />
+          {renderRoute(isRouteAllowed(route.name, reader) && isRouteEnabled(route.name, ENTITY.modules) ? route : { name: RouteName.Dashboard })}
+        </AppShell>
       </AppContext.Provider>
     </ThemeProvider>
   );

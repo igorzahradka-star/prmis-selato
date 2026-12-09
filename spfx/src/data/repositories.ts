@@ -36,6 +36,7 @@ import { ServiceDevice, ServiceSite } from '../core/service';
 import type { SiteChecklist } from '../core/serviceCatalog';
 import type { ContractDocument, ContractInput, ServiceContract, ServiceContractVersion } from '../core/serviceContract';
 import { JobAction, JobActionInput, ServiceJob, ServiceRequest } from '../core/serviceJobs';
+import type { CfFeedDiff, CfFeedLine, CfFeedProject } from '../core/cfFeed';
 
 /** Kdo je přihlášen a co smí. */
 export interface IUserRepository {
@@ -1103,6 +1104,21 @@ export interface IServiceRepository {
   actOnJob(jobId: number, action: JobAction, input: JobActionInput, actor: CurrentUser): Promise<ServiceJob>;
 }
 
+/**
+ * Datový sklad pro CF SELATO (seznamy SEL_CfProjects a SEL_CfLines, rozhraní docs/ROZHRANI_CF_SELATO.md). PRMIS zapisuje, CF SELATO čte.
+ * Řádky se nikdy nemažou — zmizelé dostanou IsActive = Ne.
+ */
+export interface ICfFeedRepository {
+  /** Seznamy skladu na webu existují (po Instalaci schématu 38). Nikdy nehází chybu. */
+  isAvailable(): Promise<boolean>;
+  /** Všechny řádky projektu ve skladu, i neaktivní. */
+  listLines(projectNumber: string): Promise<CfFeedLine[]>;
+  /** Řádky projektů ve skladu (pro diagnostiku). */
+  listProjects(): Promise<(CfFeedProject & { modified?: Date })[]>;
+  /** Zapíše rozdíl řádků a **vždy** přepíše řádek projektu (čas odeslání = Změněno). */
+  write(project: CfFeedProject, diff: CfFeedDiff): Promise<void>;
+}
+
 export interface RepositorySet {
   users: IUserRepository;
   userAdmin: IUserAdminRepository;
@@ -1124,4 +1140,5 @@ export interface RepositorySet {
   mail: IMailRepository;
   numbering: INumberingRepository;
   install: IInstallRepository;
+  cfFeed: ICfFeedRepository;
 }

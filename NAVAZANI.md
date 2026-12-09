@@ -26,10 +26,11 @@
   - **B2 hotovo (9. 12. 2026, bez vydání):** `core/cfFeed.ts` (`buildCfFeed` projekt+rozpočet+podklady+kurzy → řádky a součty, `diffCfFeed` přidat/změnit/deaktivovat), 23 testů v `cfFeed.test.ts`. `InvoiceLike` má nově nepovinné `issueDate`. Skutečnost výdaje = uhrazeno nebo datum faktury ≤ dnes (vstup `today`). Další: **B3**.
   - B2 (původní plán) čistá logika `core/cfFeed.ts`: projekt + rozpočet + podklady + kurzy → řádky skladu, rozdíl proti uloženému
     stavu (přidat / změnit / `IsActive = Ne`), kontrolní součty; testy;
-  - **B3** repozitář skladu (SharePoint + mock) a napojení na uložení rozpočtu, podkladu a projektu (selhání skladu
+  - **B3 hotovo (9. 12. 2026, 0.72.0.0):** `data/cfFeedSync.ts` (`CfFeedSync`: pauza 4 s, řazení, stav, `publishAll`; `withCfFeedSync` obalí přes Proxy budgets.create/save, invoices create/update/stavy, projects create/update/updateStatus/remove/ensure*, tasks create/update/refreshNextDeadline), `spCfFeedRepository.ts`, `mockCfFeedRepository.ts`, karta `features/admin/CfFeedCard.tsx`, lišta `ui/components/CfSyncNotice.tsx`, `cfSync` v AppContext. Smazání podkladu (admin) a úkolu odeslání nespouští — opraví ho další uložení nebo ruční odeslání. Testy `data/cfFeedSync.test.ts`. Ověřeno v náhledu.
+  - B3 (původní plán) repozitář skladu (SharePoint + mock) a napojení na uložení rozpočtu, podkladu a projektu (selhání skladu
     neblokuje uložení, jen upozorní); v Instalaci a diagnostice „Znovu odeslat do CF“ (jeden / všechny projekty);
   - **B4** ověření na ostrém webu spolu s relací CF, pak vzkaz `P-002` „seznamy založené, data tečou“.
-- Odesláno relaci CF: **P-001** (9. 12. 2026) — zadání a odkaz na rozhraní; **P-002** (9. 12. 2026) — DPH podle režimu, `LineKey`, `ProjectNumber`, čas odeslání z `Modified`, seznamy v PRMIS 0.71.0.0.
+- Odesláno relaci CF: **P-003** (9. 12. 2026) — PRMIS 0.72 sklad plní. **P-001** (9. 12. 2026) — zadání a odkaz na rozhraní; **P-002** (9. 12. 2026) — DPH podle režimu, `LineKey`, `ProjectNumber`, čas odeslání z `Modified`, seznamy v PRMIS 0.71.0.0.
 
 ### Vzkazy od CF SELATO
 

@@ -42,6 +42,7 @@ import { SpMailRepository } from '../../data/sharepoint/spMailRepository';
 import { SpDocumentRepository } from '../../data/sharepoint/spDocumentRepository';
 import { SpNumberingRepository } from '../../data/sharepoint/spNumberingRepository';
 import { SpInstallRepository } from '../../data/sharepoint/spInstallRepository';
+import { SpCfFeedRepository } from '../../data/sharepoint/spCfFeedRepository';
 
 export type DataSource = 'sharepoint' | 'mock';
 
@@ -111,7 +112,8 @@ export default class PrmWebPart extends BaseClientSideWebPart<IPrmWebPartProps> 
       catalog: new SpCatalogRepository(this.context),
       mail: new SpMailRepository(this.context),
       numbering,
-      install: new SpInstallRepository(this.context, financeSiteUrl, settings)
+      install: new SpInstallRepository(this.context, financeSiteUrl, settings),
+      cfFeed: new SpCfFeedRepository(this.context)
     };
   }
 

@@ -21,6 +21,7 @@ import { DiagnosticItem, DiagnosticReport, InstallProgress } from '../../data/re
 import { canOpenAdmin } from '../../core/roles';
 import { SpeedCard } from './SpeedCard';
 import { BudgetCacheCard } from './BudgetCacheCard';
+import { CfFeedCard } from './CfFeedCard';
 
 export const InstallPage: React.FC = () => {
   const { repos, user, dataSource } = useApp();
@@ -164,6 +165,7 @@ export const InstallPage: React.FC = () => {
 
       {dataSource !== 'mock' && <SpeedCard />}
       {dataSource !== 'mock' && <BudgetCacheCard />}
+      <CfFeedCard />
 
       <Dialog
         hidden={!confirmOpen}

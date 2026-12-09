@@ -5,6 +5,12 @@ Datum ve tvaru den. měsíc. rok.
 
 ---
 
+## 0.72.0 — 9. 12. 2026 — Projekty se samy odesílají do CF SELATO
+
+- Po každém uložení **rozpočtu (plán plateb, fakturační milníky)**, **podkladu pro fakturaci**, **harmonogramu** nebo **projektu** se projekt po krátké pauze sám odešle do datového skladu pro CF SELATO: platby dodavatelům a příjmy v Kč bez DPH, DPH a s DPH podle režimu, kategorie z rozpočtu, přepočet kurzem PRMIS. Zapisují se jen změny; nic se nemaže (zrušené platby jsou neaktivní).
+- Selže-li odeslání, uložení v PRMIS proběhne normálně a nahoře se objeví upozornění s tlačítkem **Zkusit znovu**.
+- **Správa → Instalace a diagnostika → Propojení s CF SELATO:** stav skladu a **Znovu odeslat do CF** (všechny projekty nebo jeden). Po nasazení jednou spusťte „všechny projekty“ — naplní sklad stávajícími projekty.
+
 ## 0.71.0 — 9. 12. 2026 — Datový sklad pro CF SELATO (schéma 38)
 
 - **Schéma 38:** dva nové seznamy datového skladu pro propojení s CF SELATO — **Sklad CF – Projekty** (`SEL_CfProjects`) a **Sklad CF – Platby projektů** (`SEL_CfLines`, částky v Kč bez DPH, DPH a s DPH podle režimu). Rozhraní: `docs/ROZHRANI_CF_SELATO.md`. Po nasazení spusťte **Správa → Instalace a diagnostika**, seznamy se založí. Zatím zůstávají prázdné — plnit je začne další verze. Nic se nemaže ani nemění.

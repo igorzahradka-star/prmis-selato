@@ -9,6 +9,7 @@
  */
 
 import { SERVICE_PROJECT_TYPE, isHiddenServiceProject } from '../../core/service';
+import { MockCfFeedRepository } from './mockCfFeedRepository';
 import { checkPartner } from '../../core/partnerDuplicates';
 import { NO_USAGE, PartnerUsage, canDeletePartner, describeUsage, usageTotal } from '../../core/partnerDelete';
 import { ProjectOverview, overviewFromJson, overviewToJson } from '../../core/projectOverview';
@@ -1178,7 +1179,8 @@ export function createMockRepositories(): RepositorySet {
     tasks: new MockTaskRepository((projectNumber, next) => projects.setNextDeadline(projectNumber, next)),
     documents: new MockDocumentRepository(),
     numbering,
-    install: new MockInstallRepository()
+    install: new MockInstallRepository(),
+    cfFeed: new MockCfFeedRepository()
   };
 }
 

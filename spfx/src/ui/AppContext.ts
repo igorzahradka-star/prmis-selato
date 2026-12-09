@@ -6,6 +6,7 @@
  */
 
 import * as React from 'react';
+import type { CfFeedSync } from '../data/cfFeedSync';
 import { CurrentUser, Role } from '../core/types';
 import { AppSettings, DEFAULT_SETTINGS } from '../core/settings';
 import { RepositorySet } from '../data/repositories';
@@ -26,6 +27,8 @@ export interface AppContextValue {
   financeSiteUrl: string;
   /** Znovu načte nastavení po uložení změn. */
   reloadSettings: () => Promise<void>;
+  /** Odesílání do datového skladu CF SELATO (stav, ruční odeslání). V testech a mimo aplikaci chybí. */
+  cfSync?: CfFeedSync;
 }
 
 const placeholderUser: CurrentUser = {
