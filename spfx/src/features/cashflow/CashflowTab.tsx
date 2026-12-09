@@ -116,7 +116,7 @@ export const CashflowTab: React.FC<{ project: Project }> = ({ project }) => {
     setLoaded(true);
     setTaskList(taskRows.map((t) => ({ id: t.id, title: t.title, wbs: t.wbs, start: t.startDate ?? t.finishDate, finish: t.finishDate ?? t.startDate, critical: t.isCritical })));
     setDeliveries(orderRows.map((o) => ({ id: o.id, orderNumber: o.orderNumber, status: o.status, budgetItemId: o.budgetItemId, deliveryDate: o.deliveryDate })));
-    setInvoices(inv.map((i) => ({ number: i.number, status: i.status, amountNet: i.amountNet, vatRate: i.vatRate, currency: i.currency, dueDate: i.dueDate, paidDate: i.paidDate })));
+    setInvoices(inv.map((i) => ({ number: i.number, status: i.status, amountNet: i.amountNet, vatRate: i.vatRate, currency: i.currency, issueDate: i.issueDate, dueDate: i.dueDate, paidDate: i.paidDate })));
     if (!b) {
       setRecord(undefined);
       setDoc(undefined);

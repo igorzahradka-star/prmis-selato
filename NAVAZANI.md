@@ -23,7 +23,8 @@
   (`C-001…`). Na začátku každé relace ho přečti a vyřiď.
 - **Plán práce PRMIS (čeká na pokyn Igora k zahájení):**
   - **B1 hotovo (9. 12. 2026, 0.71.0.0):** schéma 38, seznamy `SEL_CfProjects`, `SEL_CfLines` v `data/schema.ts` (oprávnění dědí z webu: PRM skupiny Úpravy, skupiny CF jen Čtení), testy v `schema.test.ts` hlídají sloupce a volby rozhraní. **Igor požadavek 9. 12.: do CF se posílají částky s DPH podle režimu** → sloupce `VatRate`, `VatCzk`, `AmountGrossCzk` (+ součty s DPH v projektech). Čas odeslání = `Modified` řádku projektu (datumové sloupce instalátoru jsou jen datum). Klíč řádku `LineKey` (Title se neindexuje). Ověřit na webu po nasazení: seznamy založené;
-  - **B2** čistá logika `core/cfFeed.ts`: projekt + rozpočet + podklady + kurzy → řádky skladu, rozdíl proti uloženému
+  - **B2 hotovo (9. 12. 2026, bez vydání):** `core/cfFeed.ts` (`buildCfFeed` projekt+rozpočet+podklady+kurzy → řádky a součty, `diffCfFeed` přidat/změnit/deaktivovat), 23 testů v `cfFeed.test.ts`. `InvoiceLike` má nově nepovinné `issueDate`. Skutečnost výdaje = uhrazeno nebo datum faktury ≤ dnes (vstup `today`). Další: **B3**.
+  - B2 (původní plán) čistá logika `core/cfFeed.ts`: projekt + rozpočet + podklady + kurzy → řádky skladu, rozdíl proti uloženému
     stavu (přidat / změnit / `IsActive = Ne`), kontrolní součty; testy;
   - **B3** repozitář skladu (SharePoint + mock) a napojení na uložení rozpočtu, podkladu a projektu (selhání skladu
     neblokuje uložení, jen upozorní); v Instalaci a diagnostice „Znovu odeslat do CF“ (jeden / všechny projekty);

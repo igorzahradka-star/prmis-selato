@@ -24,6 +24,8 @@ export interface InvoiceLike {
   amountNet: number;
   vatRate: number;
   currency: string;
+  /** Datum vystavení (u vyfakturovaného podkladu = datum faktury). */
+  issueDate?: Date;
   dueDate?: Date;
   paidDate?: Date;
 }

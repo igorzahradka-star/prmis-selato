@@ -83,7 +83,7 @@ Reverse charge a neplátce: DPH = 0, částka s DPH = částka bez DPH. CF DPH n
 | `IssueDate` | Datum | Datum faktury (vystavení) — výnos / náklad v čase. |
 | `DueDate` | Datum, index | Datum splatnosti — **kdy peníze přijdou / odejdou**. |
 | `DueDays` | Číslo | Splatnost ve dnech (`DueDate − IssueDate`), pro pohodlí CF. |
-| `IsActual` | Ano/Ne | Příjem: faktura je opravdu vystavená. Výdaj: platba má skutečné datum faktury dodavatele (není jen odhad). |
+| `IsActual` | Ano/Ne | Příjem: faktura je opravdu vystavená. Výdaj: uhrazeno, nebo má datum faktury dodavatele, které už nastalo (do dne odeslání). |
 | `IsPaid` | Ano/Ne | Uhrazeno. |
 | `PaidDate` | Datum | Skutečné datum úhrady (když je). |
 | `BudgetCategory` | Text | Kategorie položky rozpočtu v PRMIS (pro kontrolu převodu). |
@@ -94,7 +94,7 @@ Reverse charge a neplátce: DPH = 0, částka s DPH = částka bez DPH. CF DPH n
 
 ### 4.1 Výdaje = plán plateb dodavatelům (`PlannedPayment` v rozpočtu)
 - `IssueDate` = datum faktury dodavatele; `DueDate` = splatnost (u vazby na harmonogram už dopočítané).
-- Chybí-li datum faktury, `IssueDate = DueDate`. Chybí-li obojí, řádek se **nepošle** (nemá kam do kalendáře).
+- Chybí-li datum faktury, `IssueDate = DueDate`; chybí-li splatnost, `DueDate = IssueDate`. Chybí-li obojí, řádek se **nepošle** (nemá kam do kalendáře) a PRMIS na to upozorní.
 - `IsPaid` = má datum úhrady; `AmountNetOrig` = skutečná částka, je-li zadaná, jinak plánovaná.
 - `VatCode`: `dph21 → std21`, `dph12 → red12`, `reverse → rc`, `neplatce → none`.
 
@@ -106,7 +106,7 @@ Reverse charge a neplátce: DPH = 0, částka s DPH = částka bez DPH. CF DPH n
 - `VatCode`: sazba 21 → `std21`, 12 → `red12`, 0 → `none`.
 
 ### 4.3 Kategorie výdaje (rozhodnutí 3)
-Podle kategorie položky rozpočtu, ke které platba patří (bez ohledu na velikost písmen a diakritiku):
+Podle kategorie položky rozpočtu, ke které platba patří (nemá-li položka kategorii, podle názvu její skupiny) (bez ohledu na velikost písmen a diakritiku):
 název obsahuje „materiál“ → `material`; „služb“, „subdodáv“ nebo „doprav“ → `sluzby`; **vše ostatní a platba
 bez položky → `jine`**. (Kategorie se dají v Nastavení PRMIS měnit, proto podle slov, ne podle přesného názvu.)
 
