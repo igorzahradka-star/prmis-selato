@@ -38,7 +38,9 @@ Tato kopie je samostatný PRMIS pro SELATO (viz `docs/PREDANI_SELATO.md`). Níž
   - M. Jakůbková má na knihovně Dokumenty **jen čtení** → u jejích projektů (62–68) se složky nezaložily (projekt se uloží, složky ne). **Igor jí má dát právo Upravit** (Členové webu). Do té doby zakládá projekty se složkami jen kdo má zápis do knihovny.
   - 26ZA00061 založil P. Ambrož jako BVD PECE Granada a pak přepsal na Rohlík (Grosser Kern); BVD Granada je 26ZA00064. **Prázdná složka 61 přejmenována** na `26ZA00061_ROHLIK_MUC1_Electrical technician on-site service`, odkaz projektu opraven.
   - Pro 62, 63, 64, 65, 67, 68 založeny složky (32 podsložek šablony, jako u 61) **s názvy přesně podle O:** (ne podle `projectFolderName` — jinak by po přesunu O: vznikly dvojice), nastaveny `FolderUrl` a `FolderMap`. Proto u nich „Doplnit chybějící složky“ ohlásí nesoulad odkazu a nic nezaloží — to je v pořádku.
-  - Na O: jsou **po importu přejmenované 26ZA00059** (`…Rozvaděč EAC01+EAC02`) a **26ZA00060** (`…TE Mexico - SM981`); na SharePointu mají staré názvy. **15 a 38** Igor na O: zatím nepřejmenoval. Čeká na rozhodnutí Igora.
+  - **Pravidlo (9. 12. 2026, Igor): závazné jsou názvy složek na disku O:.** SharePoint se řídí podle O:, ne naopak.
+  - 26ZA00059 a 26ZA00060 na O: po importu přejmenované → **složky na SharePointu přejmenovány podle O:** (`…Rozvaděč EAC01+EAC02`, `…TE Mexico - SM981`, byly prázdné), odkaz i název projektu v PRMISu upraveny (`26ZA00059 REVOLTUM – Rozvaděč EAC01+EAC02`, `26ZA00060 EBERHARD – TE Mexico - SM981`).
+  - Po opravě se O: a SharePoint liší už jen u **15 a 38** (Igor je na O: přejmenuje sám, pak budou sedět) a v tom, co se nepřevádí (šablony `…00000`, `ZRUŠENO-…`).
   - Na O: je i `ZRUŠENO-EBERHARD_Trutnov-karusel` (zrušená, bez čísla) — neimportuje se.
   - „Projekty nejsou vidět“: přehled řadí podle čísla vzestupně po 9 → nové jsou na poslední stránce. Zvážit výchozí řazení sestupně.
 - **Před každým dalším importem seznam znovu porovnat s `O:\20_Zakázky`** (Claude disk O: vidí, jen čte), jinak čítač přidělí číslo, které už na disku existuje.
