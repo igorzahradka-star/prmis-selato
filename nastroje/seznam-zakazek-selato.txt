@@ -39,7 +39,7 @@
 26ZA00012_EBERHARD_Balička SEWS (SM969)
 26ZA00013_BVD_Pilana Hulín (25024)
 26ZA00014_KOPOS_Doplnění optických závor
-26ZA00015_TECHNOCON_ECOS Choceň_Combine 1.2-3.0M – 2R
+26ZA00015_TECHNOCON_ECOS Choceň_Combine 1.2-3.0M_2R
 26ZA00016_FUTABA_Vřeteno II
 26ZA00017_MANAG_Projekční práce Irák Baiji
 26ZA00018_TrafinOil_Montáže Dekantér
@@ -60,7 +60,7 @@
 26ZA00035_CWS_Rekonstrukce řízení odtahu
 26ZA00036_EGE_Zabíhadlo - výroba rozvaděčů
 26ZA00037_PUSCHEL_TI Automotive 18350 (VA12)
-26ZA00038_FLAMELOGY_ Rozvaděče kotelna Liberec
+26ZA00038_FLAMELOGY_Rozvaděče kotelna Liberec
 26ZA00039_GLS_DEPO České Budějovice
 26ZA00040_APIO_Lakovací boxy_rozvaděč
 26ZA00041_EBERHARD_ZOEWIE 1_Kartomat (stará linka)
@@ -83,3 +83,4 @@
 26ZA00058_TECHNOCON_KOMPAN Brno_Combine - 2R, lite
 26ZA00059_REVOLTUM_Rozvaděč EAC01
 26ZA00060_EBERHARD_APTIV Mexico - SM981
+26ZA00061_BVD PECE spol. s r.o._Granada, Španělsko (26028)
