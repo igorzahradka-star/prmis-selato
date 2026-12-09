@@ -37,6 +37,7 @@ import { CurrencyCode } from '../../core/currency';
 import { Dropdown } from '@fluentui/react/lib/Dropdown';
 import { folderSettingsWarnings } from '../../core/projectFolders';
 import { overheadProjectNumber } from '../../core/overhead';
+import { MAX_PAGE_SIZE, MIN_PAGE_SIZE } from '../../core/paging';
 import { OVERHEAD_ACCESS_ROLES, accessGroupsForRoles } from '../../core/projectAccess';
 import { parseListText, sameList } from '../../core/listText';
 import { templateToText, textToTemplate } from '../../core/folderTemplateText';
@@ -248,6 +249,16 @@ export const SettingsPage: React.FC = () => {
               description="Nabídka v průvodci založením projektu. Odebráním typu se nezmění už založené projekty."
               values={draft.projects.projectTypes}
               onChange={(projectTypes) => patch('projects', { projectTypes })}
+            />
+            <TextField
+              label="Počet projektů na stránku v přehledu"
+              type="number"
+              min={MIN_PAGE_SIZE}
+              max={MAX_PAGE_SIZE}
+              description={`Výchozí počet řádků v přehledu projektů (${MIN_PAGE_SIZE}–${MAX_PAGE_SIZE}, doporučeno 20). Každý uživatel si nad seznamem může zvolit jiný počet (10 / 20 / 50 / vše) — jeho volba se pamatuje v jeho prohlížeči a má přednost.`}
+              value={String(draft.projects.pageSize)}
+              onChange={(_, v) => patch('projects', { pageSize: Math.round(Number(v)) || 0 })}
+              styles={{ root: { maxWidth: 320 } }}
             />
           </Panel>
         </PivotItem>

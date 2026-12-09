@@ -14,6 +14,7 @@ import { DEFAULT_SERVICE_SETTINGS, ServiceSettings, serviceSettingsWithDefaults,
 import { validatePlanTemplates } from './servicePlan';
 import { validateContractSettings } from './serviceContractSettings';
 import { DEFAULT_WEB_LIST, WebListSettings, validateWebList, webListWithDefaults } from './webProjects';
+import { DEFAULT_PROJECTS_PAGE_SIZE, MAX_PAGE_SIZE, MIN_PAGE_SIZE, isValidPageSize, normalizePageSize } from './paging';
 
 /** Klíče v seznamu PRM_Settings. Jeden klíč = jedna položka seznamu. */
 export enum SettingKey {
@@ -78,6 +79,11 @@ export interface ProjectSettings {
   projectTypes: string[];
   /** Číslo projektu „Režie" (IsOverhead = true). Vyplní se po jejím založení. */
   overheadProjectNumber: string;
+  /**
+   * Kolik projektů ukazuje přehled na jedné stránce (5–200, výchozí 20). Uživatel si nad seznamem může zvolit jiný počet
+   * (10 / 20 / 50 / vše), volba se pamatuje v jeho prohlížeči.
+   */
+  pageSize: number;
 }
 
 /** Profese s hodinovými sazbami (Kč/h) — číselník pro vlastní práce v rozpočtech projektů. */
@@ -294,7 +300,8 @@ export const DEFAULT_SETTINGS: AppSettings = {
       'Režie',
       'Jiné'
     ],
-    overheadProjectNumber: ''
+    overheadProjectNumber: '',
+    pageSize: DEFAULT_PROJECTS_PAGE_SIZE
   },
   budget: {
     categories: [
@@ -398,7 +405,7 @@ export function renameProjectTypes(types: string[]): string[] {
 
 function projectsWithDefaults(stored: Partial<AppSettings['projects']> | undefined): AppSettings['projects'] {
   const merged = { ...DEFAULT_SETTINGS.projects, ...(stored ?? {}) };
-  return { ...merged, projectTypes: renameProjectTypes(merged.projectTypes || []) };
+  return { ...merged, projectTypes: renameProjectTypes(merged.projectTypes || []), pageSize: normalizePageSize(merged.pageSize) };
 }
 
 /**
@@ -409,6 +416,9 @@ export function validateSettings(settings: AppSettings): string[] {
   const problems: string[] = [...validateWebList(settings.webList), ...validateSlaRules(settings.service.slaRules), ...validatePlanTemplates(settings.service.planTemplates), ...validateContractSettings(settings.service.contract)];
   if (!(settings.photos.maxSide >= 600 && settings.photos.maxSide <= 8000)) {
     problems.push('Největší rozměr fotky musí být mezi 600 a 8000 body.');
+  }
+  if (!isValidPageSize(settings.projects.pageSize)) {
+    problems.push(`Počet projektů na stránku musí být celé číslo od ${MIN_PAGE_SIZE} do ${MAX_PAGE_SIZE}.`);
   }
   if (!(settings.photos.quality >= 40 && settings.photos.quality <= 100)) {
     problems.push('Kvalita fotky (JPEG) musí být mezi 40 a 100 %.');

@@ -5,6 +5,11 @@ Datum ve tvaru den. měsíc. rok.
 
 ---
 
+## 0.70.2 — 9. 12. 2026 — Počet projektů na stránku
+
+- **Přehled projektů** ukazuje **20 projektů** na stránku (dřív 9). Počet nastaví administrátor v **Nastavení aplikace → Projekty → Počet projektů na stránku v přehledu** (5–200).
+- Nad seznamem je výběr **Na stránce: 10 / 20 / 50 / Vše**. Volba **Vše** ukáže celý seznam s posuvníkem bez stránkování. Každý uživatel si zvolí po svém, volba se pamatuje v jeho prohlížeči a má přednost před Nastavením. Beze změny schématu.
+
 ## 0.70.1 — 9. 12. 2026 — Zakázky typu Servis zase vidět
 
 - **Oprava:** projekty s typem **Servis** (např. 26ZA00053, 26ZA00061) se v přehledu projektů, objednávkách a fakturaci neukazovaly — skrývání servisu zůstalo z Revoltum (ochrana servisních projektů). V SELATO se ukazují **všechny projekty**: nový přepínač `ENTITY.hideServiceProjects` (SELATO = vypnuto), nezávislý na modulu Servis. Beze změny schématu.

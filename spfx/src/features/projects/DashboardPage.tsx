@@ -16,7 +16,7 @@ import { Link } from '@fluentui/react/lib/Link';
 import { useApp } from '../../ui/AppContext';
 import { loadProjectManagerNames } from './projectManagers';
 import { DEFAULT_SORT, ProjectSortKey, sortProjects } from '../../core/projectSort';
-import { pageSlice } from '../../core/paging';
+import { PAGE_SIZE_ALL, effectivePageSize, pageSizeChoices, pageSlice } from '../../core/paging';
 import { projectFigures } from '../../core/projectFigures';
 import { isHiddenByDefault, quickStatusChange } from '../../core/projectStatus';
 import { Toggle } from '@fluentui/react/lib/Toggle';
@@ -38,8 +38,6 @@ import { StickyHScroll } from '../../ui/components/StickyHScroll';
 import { canCreateProject, canEditProject } from '../../core/roles';
 import streakUrl from '../../webparts/prm/assets/kpi-streak.png';
 
-/** Kolik projektů je v přehledu na jedné stránce (aby se seznam nemusel dlouze rolovat). */
-export const PROJECTS_PER_PAGE = 9;
 
 /** Stejný diagonální přechod (tmavá → navy → modrá) jako v grafickém manuálu RES. */
 const HERO_GRADIENT = `linear-gradient(135deg, ${RES.text} 0%, ${RES.navyDark} 55%, ${RES.blue} 100%)`;
@@ -107,6 +105,9 @@ export const DashboardPage: React.FC = () => {
   const [columnOrder, setColumnOrder] = React.useState<string[] | undefined>(() => loadColumnOrder(user.loginName));
   const [busyNumber, setBusyNumber] = React.useState<string | undefined>(undefined);
   const [page, setPage] = React.useState(0);
+  // Počet projektů na stránku: volba uživatele (pamatuje se v jeho prohlížeči), jinak hodnota z Nastavení (výchozí 20).
+  const [userPageSize, setUserPageSize] = React.useState<number | undefined>(() => loadPageSize(user.loginName));
+  const pageSize = effectivePageSize(userPageSize, settings.projects.pageSize);
   const [statusError, setStatusError] = React.useState<string | undefined>(undefined);
   const [statusNote, setStatusNote] = React.useState<string | undefined>(undefined);
   const report = useReportCurrency();
@@ -168,10 +169,10 @@ export const DashboardPage: React.FC = () => {
   React.useEffect(() => saveView({ search, statuses, pms, sort }), [search, statuses.join(','), pms.join(','), sort.key, sort.descending]);
 
   // Po změně filtru nebo řazení začít zase od první stránky.
-  React.useEffect(() => setPage(0), [search, statuses.join(','), pms.join(','), sort.key, sort.descending, hideFinished]);
+  React.useEffect(() => setPage(0), [search, statuses.join(','), pms.join(','), sort.key, sort.descending, hideFinished, pageSize]);
 
   const shown = projects
-    ? pageSlice(sortProjects(projects, sort.key, sort.descending, (p) => figuresOf(p, report, spent).price), page, PROJECTS_PER_PAGE)
+    ? pageSlice(sortProjects(projects, sort.key, sort.descending, (p) => figuresOf(p, report, spent).price), page, pageSize)
     : undefined;
 
   /** Změna stavu přímo ze seznamu — zapíše jen stav, ostatní údaje projektu zůstanou. */
@@ -309,6 +310,20 @@ export const DashboardPage: React.FC = () => {
           onChange={(_, v) => setHideFinished(!!v)}
           title="Zapnuto: přehled neukazuje projekty ve stavu Dokončeno a Storno. Vypnutím se zobrazí."
           styles={{ root: { marginBottom: 6, alignSelf: 'flex-end' } }}
+        />
+        <Dropdown
+          label="Na stránce"
+          options={pageSizeChoices(settings.projects.pageSize).map((n) => ({ key: n, text: n === PAGE_SIZE_ALL ? 'Vše' : String(n) }))}
+          selectedKey={pageSize}
+          onChange={(_, option) => {
+            if (option) {
+              const n = Number(option.key);
+              setUserPageSize(n);
+              savePageSize(user.loginName, n);
+            }
+          }}
+          title="Kolik projektů ukázat na jedné stránce. Vše = celý seznam s posuvníkem. Volba se pamatuje v tomto prohlížeči."
+          styles={{ root: { width: 100 } }}
         />
         <div style={{ flex: '1 1 auto' }} />
         <CurrencySwitch stacked />
@@ -678,6 +693,27 @@ function marginColor(status: BudgetStatus): string {
 /** Pořadí sloupců si pamatuje prohlížeč, zvlášť pro každého přihlášeného uživatele. */
 function columnOrderKey(loginName: string): string {
   return `prm.dashboard.columns.${loginName}`;
+}
+
+const pageSizeKey = (loginName: string): string => `prm.dashboard.pageSize.${loginName}`;
+
+/** Počet projektů na stránku, který si uživatel zvolil (v jeho prohlížeči). Platnost ověří `effectivePageSize`. */
+function loadPageSize(loginName: string): number | undefined {
+  try {
+    const raw = window.localStorage.getItem(pageSizeKey(loginName));
+    const n = raw === null ? NaN : Number(raw);
+    return isNaN(n) ? undefined : n;
+  } catch {
+    return undefined;
+  }
+}
+
+function savePageSize(loginName: string, size: number): void {
+  try {
+    window.localStorage.setItem(pageSizeKey(loginName), String(size));
+  } catch {
+    // Bez úložiště se volba jen nezapamatuje.
+  }
 }
 
 function loadColumnOrder(loginName: string): string[] | undefined {

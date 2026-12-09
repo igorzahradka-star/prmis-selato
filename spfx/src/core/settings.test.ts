@@ -73,8 +73,27 @@ describe('přejmenované typy projektů (SELATO)', () => {
     expect(DEFAULT_SETTINGS.projects.projectTypes).not.toContain('BESS');
   });
   it('uložené nastavení se starými názvy se při načtení převede, bez opakování a se zachováním pořadí', () => {
-    const s = withDefaults({ projects: { titlePattern: '{CISLO}', projectTypes: ['FVE', 'Jiné', 'BESS', 'Výrobní automatizace'], overheadProjectNumber: '' } });
+    // Uložené nastavení ze starší verze nemá počet projektů na stránku.
+    const stored = { projects: { titlePattern: '{CISLO}', projectTypes: ['FVE', 'Jiné', 'BESS', 'Výrobní automatizace'], overheadProjectNumber: '' } } as unknown as Partial<AppSettings>;
+    const s = withDefaults(stored);
+    expect(s.projects.pageSize).toBe(20);
     expect(s.projects.projectTypes).toEqual(['Výrobní automatizace', 'Jiné', 'Procesní automatizace']);
     expect(s.projects.titlePattern).toBe('{CISLO}');
+  });
+});
+
+describe('počet projektů na stránku v Nastavení', () => {
+  it('výchozí je 20', () => {
+    expect(DEFAULT_SETTINGS.projects.pageSize).toBe(20);
+    expect(withDefaults(undefined).projects.pageSize).toBe(20);
+  });
+  it('uložená platná hodnota se zachová, neplatná se nahradí výchozí', () => {
+    expect(withDefaults({ projects: { ...DEFAULT_SETTINGS.projects, pageSize: 35 } }).projects.pageSize).toBe(35);
+    expect(withDefaults({ projects: { ...DEFAULT_SETTINGS.projects, pageSize: 0 } }).projects.pageSize).toBe(20);
+  });
+  it('kontrola nastavení hlídá rozsah 5–200', () => {
+    const s = withDefaults(undefined);
+    expect(validateSettings({ ...s, projects: { ...s.projects, pageSize: 3 } }).join(' ')).toContain('Počet projektů na stránku');
+    expect(validateSettings({ ...s, projects: { ...s.projects, pageSize: 50 } }).join(' ')).not.toContain('Počet projektů na stránku');
   });
 });
