@@ -7,7 +7,8 @@
  * kterou UI zobrazí s tlačítkem na nový pokus (`retryCreateFolders`).
  */
 
-import { SERVICE_PROJECT_TYPE, isServiceProject } from '../../core/service';
+import { SERVICE_PROJECT_TYPE, isHiddenServiceProject } from '../../core/service';
+import { ENTITY } from '../../config/entity';
 import { WebPartContext } from '@microsoft/sp-webpart-base';
 import { BudgetStatus, CurrentUser, LEGACY_STATUS_UZAVRENO, Project, ProjectStatus } from '../../core/types';
 import { toDate } from '../../core/format';
@@ -190,7 +191,7 @@ export class SpProjectRepository implements IProjectRepository {
         return query();
       });
       // Servisní projekty (zařízení v modulu Servis) se v seznamech projektů neukazují, dokud je volající výslovně nechce.
-      const projects = items.map(mapProject).filter((x) => filter?.includeService || !isServiceProject(x));
+      const projects = items.map(mapProject).filter((x) => filter?.includeService || !isHiddenServiceProject(x, ENTITY.hideServiceProjects));
 
       // Fulltext se dělá až v prohlížeči: SharePoint umí `substringof` jen
       // na indexovaných textových sloupcích a kombinace s dalšími filtry

@@ -1,3 +1,4 @@
+import { ENTITY } from '../config/entity';
 import { Role } from './types';
 import { resolveRoles, DEFAULT_ROLE_GROUPS } from './roles';
 import {
@@ -7,6 +8,7 @@ import {
   contractState,
   isDeviceNumber,
   hiddenServiceNumbers,
+  isHiddenServiceProject,
   isServiceProject,
   isSiteNumber,
   nextDeviceNumber,
@@ -101,6 +103,15 @@ describe('skrytí servisních záznamů', () => {
     expect(Array.from(hiddenServiceNumbers(projekty, [Role.ProjektovyManazer]))).toEqual(['10501']);
     expect(hiddenServiceNumbers(projekty, [Role.SpravceServisu]).size).toBe(0);
     expect(hiddenServiceNumbers(projekty, [Role.Administrator]).size).toBe(0);
+  });
+  it('když firma servis neschovává (SELATO), je typ „Servis“ běžná zakázka a nic se neschovává', () => {
+    expect(isHiddenServiceProject({ projectType: 'Servis' }, false)).toBe(false);
+    expect(hiddenServiceNumbers(projekty, [Role.ProjektovyManazer], false).size).toBe(0);
+    expect(isHiddenServiceProject({ projectType: 'Servis' }, true)).toBe(true);
+    expect(isHiddenServiceProject({ projectType: 'Výrobní automatizace' }, true)).toBe(false);
+  });
+  it('SELATO má schovávání servisu vypnuté', () => {
+    expect(ENTITY.hideServiceProjects).toBe(false);
   });
 });
 

@@ -8,7 +8,7 @@
  * jiná logika než do ostré implementace, UI by se chovalo jinak na ostro.
  */
 
-import { SERVICE_PROJECT_TYPE, isServiceProject } from '../../core/service';
+import { SERVICE_PROJECT_TYPE, isHiddenServiceProject } from '../../core/service';
 import { checkPartner } from '../../core/partnerDuplicates';
 import { NO_USAGE, PartnerUsage, canDeletePartner, describeUsage, usageTotal } from '../../core/partnerDelete';
 import { ProjectOverview, overviewFromJson, overviewToJson } from '../../core/projectOverview';
@@ -1029,7 +1029,7 @@ export function applyProjectFilter(
     result = result.filter((p) => !p.isOverhead);
   }
   if (!f.includeService) {
-    result = result.filter((p) => !isServiceProject(p));
+    result = result.filter((p) => !isHiddenServiceProject(p, ENTITY.hideServiceProjects));
   }
   if (f.onlyMine) {
     result = result.filter((p) => p.projectManagerName === currentUserDisplayName);

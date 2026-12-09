@@ -1,3 +1,4 @@
+import { ENTITY } from '../../config/entity';
 import { createMockRepositories } from './mockRepositories';
 import { CurrentUser, Role } from '../../core/types';
 import { JobStatus, RequestStatus } from '../../core/serviceJobs';
@@ -48,7 +49,8 @@ describe('MockServiceRepository — skrytý servisní projekt zařízení', () =
     await r.service.saveSite({ number: '10520', name: 'Nová', isActive: true }, spravce);
     await r.service.saveDevice({ number: '10521', siteNumber: '10520', name: 'FVE Nová 1', kind: 'FVE', isActive: true }, spravce);
     const bezServisu = await r.projects.list({ includeOverhead: true });
-    expect(bezServisu.some((p) => p.projectNumber === '10521')).toBe(false);
+    // Schovává se jen když firma servis schovává (ENTITY.hideServiceProjects); SELATO ne, projekt je vidět.
+    expect(bezServisu.some((p) => p.projectNumber === '10521')).toBe(!ENTITY.hideServiceProjects);
     const sServisem = await r.projects.list({ includeOverhead: true, includeService: true });
     expect(sServisem.filter((p) => p.projectNumber === '10521').map((p) => p.projectType)).toEqual(['Servis']);
     expect((await r.projects.getByNumber('10521'))?.projectNumber).toBe('10521');

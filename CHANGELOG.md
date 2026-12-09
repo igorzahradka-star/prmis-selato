@@ -5,6 +5,10 @@ Datum ve tvaru den. měsíc. rok.
 
 ---
 
+## 0.70.1 — 9. 12. 2026 — Zakázky typu Servis zase vidět
+
+- **Oprava:** projekty s typem **Servis** (např. 26ZA00053, 26ZA00061) se v přehledu projektů, objednávkách a fakturaci neukazovaly — skrývání servisu zůstalo z Revoltum (ochrana servisních projektů). V SELATO se ukazují **všechny projekty**: nový přepínač `ENTITY.hideServiceProjects` (SELATO = vypnuto), nezávislý na modulu Servis. Beze změny schématu.
+
 ## 0.70.0 — 10. 11. 2026 — Texty SELATO a nové typy projektů (schéma 37)
 
 - Texty po Revoltum nahrazeny SELATO (přehled projektů, web part Běžící projekty, e-maily, Režie, odkazy na SELCRM, zhotovitel ve smlouvách Servisu, ukázková data).

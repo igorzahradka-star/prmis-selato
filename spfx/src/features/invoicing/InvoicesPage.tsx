@@ -6,6 +6,7 @@
 
 import * as React from 'react';
 import { hiddenServiceNumbers } from '../../core/service';
+import { ENTITY } from '../../config/entity';
 import { SearchBox } from '@fluentui/react/lib/SearchBox';
 import { Dropdown, IDropdownOption } from '@fluentui/react/lib/Dropdown';
 import { Toggle } from '@fluentui/react/lib/Toggle';
@@ -51,7 +52,7 @@ export const InvoicesPage: React.FC<{ invoiceId?: number }> = ({ invoiceId }) =>
     Promise.all([repos.invoices.list(), repos.projects.list({ includeService: true })])
       .then(([i, p]) => {
         if (!cancelled) {
-          const hidden = hiddenServiceNumbers(p, user.roles);
+          const hidden = hiddenServiceNumbers(p, user.roles, ENTITY.hideServiceProjects);
           setInvoices(i.filter((x) => !hidden.has(x.projectNumber)));
           setProjects(p.filter((x) => !hidden.has(x.projectNumber)));
         }

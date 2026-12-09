@@ -107,11 +107,25 @@ export const SERVICE_ACCESS_ROLES: Role[] = [Role.Administrator, Role.Vedeni, Ro
 export const isServiceProject = (p: { projectType?: string }): boolean => p.projectType === SERVICE_PROJECT_TYPE;
 
 /**
+ * Schovává se projekt ze seznamů projektů? Jen servisní projekt a jen když firma servis schovává (`ENTITY.hideServiceProjects`).
+ * SELATO neschovává nic: „Servis“ je tam běžný typ projektu.
+ */
+export const isHiddenServiceProject = (p: { projectType?: string }, hideServiceProjects: boolean): boolean =>
+  hideServiceProjects && isServiceProject(p);
+
+/**
  * Čísla servisních projektů, jejichž objednávky, faktury a další záznamy se uživateli **nemají ukazovat** (nemá práva Servisu).
  * Ochrana dat je v SharePointu; tohle jen uklidí obrazovky, aby se servis neobjevil v seznamech běžným projektovým manažerům.
+ * Když firma servis neschovává (`hideServiceProjects` = false), je výsledek vždy prázdný.
  */
-export function hiddenServiceNumbers(projects: { projectNumber: string; projectType?: string }[], roles: Role[]): Set<string> {
-  return canViewService(roles) ? new Set<string>() : new Set(projects.filter(isServiceProject).map((p) => p.projectNumber));
+export function hiddenServiceNumbers(
+  projects: { projectNumber: string; projectType?: string }[],
+  roles: Role[],
+  hideServiceProjects = true
+): Set<string> {
+  return canViewService(roles)
+    ? new Set<string>()
+    : new Set(projects.filter((p) => isHiddenServiceProject(p, hideServiceProjects)).map((p) => p.projectNumber));
 }
 
 // --- číslování -------------------------------------------------------------------

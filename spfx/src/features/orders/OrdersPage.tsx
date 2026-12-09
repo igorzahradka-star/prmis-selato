@@ -6,6 +6,7 @@
 
 import * as React from 'react';
 import { hiddenServiceNumbers } from '../../core/service';
+import { ENTITY } from '../../config/entity';
 import { SearchBox } from '@fluentui/react/lib/SearchBox';
 import { Dropdown, IDropdownOption } from '@fluentui/react/lib/Dropdown';
 import { Toggle } from '@fluentui/react/lib/Toggle';
@@ -50,7 +51,7 @@ export const OrdersPage: React.FC<{ orderId?: number }> = ({ orderId }) => {
     Promise.all([repos.orders.list(), repos.projects.list({ includeOverhead: true, includeService: true })])
       .then(([o, p]) => {
         if (!cancelled) {
-          const hidden = hiddenServiceNumbers(p, user.roles);
+          const hidden = hiddenServiceNumbers(p, user.roles, ENTITY.hideServiceProjects);
           setOrders(o.filter((x) => !hidden.has(x.projectNumber)));
           setProjects(p.filter((x) => !hidden.has(x.projectNumber)));
         }

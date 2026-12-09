@@ -28,6 +28,13 @@ export const ENTITY = {
    */
   modules: { abra: false, service: false } as AppModules,
 
+  /**
+   * Schovávat projekty typu „Servis“ ze seznamů projektů, objednávek a faktur (pro uživatele bez práv Servisu)?
+   * V Revoltum ano (ochrana servisních projektů). V SELATO **ne** (rozhodl Igor 9. 12. 2026): vidět musí být všechny projekty,
+   * „Servis“ je běžný typ projektu. Platí nezávisle na zapnutí modulu Servis.
+   */
+  hideServiceProjects: false,
+
   /** Firma (do textů, PDF a e-mailů). */
   companyName: 'SELATO s.r.o.',
   /** Název této aplikace. */
