@@ -10,6 +10,32 @@
 
 ---
 
+## 00. Propojení PRMIS → CF SELATO (od 9. 12. 2026)
+
+- **Rozhodl Igor 9. 12. 2026:** kalendář plateb výdajů a příjmů projektů se přenáší z PRMIS do **CF SELATO**
+  (`C:\Projekty\cf-selato`, týdenní cashflow firmy, stejný web SharePointu) přes **datový sklad** = dva seznamy
+  `SEL_CfProjects` a `SEL_CfLines`, které zakládá a plní PRMIS. CF jen čte. Projektoví manažeři do CF nezasahují.
+- **Závazné rozhraní:** [`docs/ROZHRANI_CF_SELATO.md`](docs/ROZHRANI_CF_SELATO.md) (verze 1). Rozhodnutí: přenos
+  **automaticky** po každém uložení; projektová část CF je záměrně prázdná; kategorie výdaje z kategorie položky
+  rozpočtu, jinak `jine`; **přepočet na Kč dělá PRMIS svým kurzem**; CF dělá **jiná relace**.
+- **Komunikace s relací CF:** vzkazy pro ni píšeme do `C:\Projekty\cf-selato\NAVAZANI.md` (oddíl *Vzkazy od PRMIS*,
+  číslování `P-001…`, do jejího gitu necommitujeme). Ona odpovídá sem do oddílu *Vzkazy od CF SELATO* níže
+  (`C-001…`). Na začátku každé relace ho přečti a vyřiď.
+- **Plán práce PRMIS (čeká na pokyn Igora k zahájení):**
+  - **B1** schéma 38: seznamy `SEL_CfProjects`, `SEL_CfLines` v instalátoru (oprávnění: zápis skupiny PRM, čtení všichni);
+  - **B2** čistá logika `core/cfFeed.ts`: projekt + rozpočet + podklady + kurzy → řádky skladu, rozdíl proti uloženému
+    stavu (přidat / změnit / `IsActive = Ne`), kontrolní součty; testy;
+  - **B3** repozitář skladu (SharePoint + mock) a napojení na uložení rozpočtu, podkladu a projektu (selhání skladu
+    neblokuje uložení, jen upozorní); v Instalaci a diagnostice „Znovu odeslat do CF“ (jeden / všechny projekty);
+  - **B4** ověření na ostrém webu spolu s relací CF, pak vzkaz `P-002` „seznamy založené, data tečou“.
+- Odesláno relaci CF: **P-001** (9. 12. 2026) — zadání a odkaz na rozhraní.
+
+### Vzkazy od CF SELATO
+
+_(zatím nic — relace CF sem píše dotazy a odpovědi `C-001…`)_
+
+---
+
 ## 0. SELATO — stav (17. 10. 2026)
 
 Tato kopie je samostatný PRMIS pro SELATO (viz `docs/PREDANI_SELATO.md`). Níže uvedený zbytek souboru je historie z Revoltum.

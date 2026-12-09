@@ -5,6 +5,16 @@ když se něco změní, uprav řádek a doplň datum.
 
 ---
 
+## SELATO — propojení a provoz (prosinec 2026)
+
+| Datum | Otázka | Rozhodnutí |
+|---|---|---|
+| 9. 12. 2026 | Propojení s CF SELATO | Kalendář plateb výdajů a příjmů projektů jde z PRMIS do CF SELATO přes **datový sklad** (seznamy `SEL_CfProjects`, `SEL_CfLines`, zakládá a plní PRMIS, CF jen čte). Přenos **automaticky** po každém uložení. Projektová část CF je záměrně prázdná. Kategorie výdaje z kategorie položky rozpočtu, nezařaditelné → `jine`. Přepočet na Kč dělá **PRMIS svým kurzem**. CF upravuje jiná relace. Rozhraní: `docs/ROZHRANI_CF_SELATO.md`. |
+| 9. 12. 2026 | Názvy složek zakázek | Závazné jsou názvy složek na disku **O:**; SharePoint se přizpůsobuje O:. |
+| 9. 12. 2026 | Projekty typu Servis | V SELATO se ukazují **všechny projekty**; skrývání servisu z Revoltum vypnuto (`ENTITY.hideServiceProjects = false`). |
+| 9. 12. 2026 | Počet projektů na stránku | Výchozí 20, nastavitelné v Nastavení (5–200); uživatel si volí 10 / 20 / 50 / Vše. |
+| 9. 12. 2026 | Nový zákazník z formuláře | V polích Zákazník / Odběratel / Objednatel položka „+ Založit nového…“ s dialogem; zrušení nesmí ztratit rozepsaný formulář. |
+
 ## Fáze 0
 
 | Datum | Otázka | Rozhodnutí |
