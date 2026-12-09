@@ -5,6 +5,11 @@ Datum ve tvaru den. měsíc. rok.
 
 ---
 
+## 0.70.3 — 9. 12. 2026 — Nový zákazník přímo z formuláře
+
+- V poli **Zákazník** (založení a úprava projektu) a v polích **Odběratel** a **Objednatel** (podklad pro fakturaci) je první položkou nabídky **„+ Založit nového…“**. Otevře dialog nad rozepsaným formulářem (IČO s dotažením z ARES, název, DIČ, adresa; druh partnera předvyplněný jako zákazník). **Zrušit** vrátí zpět beze ztráty rozepsaných údajů, po založení je nový partner rovnou vybraný. Napsaný název se do dialogu předvyplní. Objednávka, rozpočet a katalog tuto možnost (dodavatel) už měly. Beze změny schématu.
+- Oprava: dialog nového partnera zůstal zablokovaný, když nebyl zvolený druh partnera.
+
 ## 0.70.2 — 9. 12. 2026 — Počet projektů na stránku
 
 - **Přehled projektů** ukazuje **20 projektů** na stránku (dřív 9). Počet nastaví administrátor v **Nastavení aplikace → Projekty → Počet projektů na stránku v přehledu** (5–200).

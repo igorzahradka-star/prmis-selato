@@ -1,5 +1,5 @@
 /**
- * Rychlé založení partnera (dodavatele) přímo z rozpočtu: název, IČO s dotažením z ARES (lupa), DIČ a adresa.
+ * Rychlé založení partnera přímo z formuláře (rozpočet, objednávka, katalog, projekt): název, IČO s dotažením z ARES (lupa), DIČ a adresa.
  * Partner se uloží do společného seznamu Partneři, takže je hned k dispozici i jinde v aplikaci.
  */
 
@@ -23,10 +23,14 @@ export const NewPartnerDialog: React.FC<{
   suggestedName: string;
   onCreated: (partner: Partner) => void;
   onClose: () => void;
-}> = ({ suggestedName, onCreated, onClose }) => {
+  /** Předvyplněný druh partnera; bez něj dodavatel (rozpočet, objednávky). U zákazníka projektu zákazník. */
+  initialKinds?: PartnerKinds;
+  /** Nadpis dialogu; výchozí „Nový partner“. */
+  title?: string;
+}> = ({ suggestedName, onCreated, onClose, initialKinds, title }) => {
   const { repos } = useApp();
   const [name, setName] = React.useState(suggestedName);
-  const [kinds, setKinds] = React.useState<PartnerKinds>({ customer: false, supplier: true, serviceSupplier: false });
+  const [kinds, setKinds] = React.useState<PartnerKinds>(initialKinds ?? { customer: false, supplier: true, serviceSupplier: false });
   const [ico, setIco] = React.useState('');
   const [dic, setDic] = React.useState('');
   const [address, setAddress] = React.useState('');
@@ -70,6 +74,7 @@ export const NewPartnerDialog: React.FC<{
     const type = partnerTypeFrom(kinds);
     if (!type) {
       setMissing(true);
+      setBusy(false);
       return;
     }
     const input = { name: name.trim(), partnerType: type, isServiceSupplier: kinds.serviceSupplier, country: 'CZ', ico: normalized || undefined, dic: dic.trim() || undefined, isVatPayer: vat, address: address.trim() || undefined, isActive: true };
@@ -102,7 +107,7 @@ export const NewPartnerDialog: React.FC<{
   };
 
   return (
-    <Dialog hidden={false} onDismiss={busy ? undefined : onClose} dialogContentProps={{ type: DialogType.normal, title: 'Nový partner', subText: 'Uloží se do seznamu Partneři (zemí Česko) — údaje jde doplnit později v Partnerech.' }} modalProps={{ isBlocking: true }} minWidth={520}>
+    <Dialog hidden={false} onDismiss={busy ? undefined : onClose} dialogContentProps={{ type: DialogType.normal, title: title ?? 'Nový partner', subText: 'Uloží se do seznamu Partneři (zemí Česko) — údaje jde doplnit později v Partnerech. Zrušit vrátí zpět do rozepsaného formuláře, nic se neztratí.' }} modalProps={{ isBlocking: true }} minWidth={520}>
       {error && (
         <MessageBar messageBarType={MessageBarType.warning} isMultiline onDismiss={() => setError(undefined)}>
           {error}

@@ -31,6 +31,7 @@ import { useFormDraft } from '../../ui/useFormDraft';
 import { DraftBanner } from '../../ui/components/DraftBanner';
 import { draftKey } from '../../core/drafts';
 import { RES } from '../../ui/theme';
+import { NewPartnerDialog } from '../budget/NewPartnerDialog';
 import { CS_CALENDAR_STRINGS } from '../../ui/csCalendarStrings';
 import { useAutoRefresh } from '../../ui/useAutoRefresh';
 import { ExternalLink } from '../../ui/components/ExternalLink';
@@ -115,6 +116,9 @@ const today = (): Date => {
   return new Date(n.getFullYear(), n.getMonth(), n.getDate());
 };
 
+/** Klíč první položky v polích Odběratel a Objednatel — příkaz „založit nového“, ne partner. */
+const NEW_PARTNER_KEY = -1;
+
 export const InvoicePanel: React.FC<InvoicePanelProps> = ({ isOpen, invoiceId, projectNumber, onDismiss, onChanged }) => {
   const { repos, settings, user } = useApp();
   const actor = React.useMemo(() => toActor(user), [user]);
@@ -144,6 +148,8 @@ export const InvoicePanel: React.FC<InvoicePanelProps> = ({ isOpen, invoiceId, p
   const [fProject, setFProject] = React.useState<string | undefined>(undefined);
   /** Ručně zvolený odběratel a objednatel; bez hodnoty platí zákazník projektu. */
   const [fCustomerPick, setFCustomerPick] = React.useState<{ id?: number; name: string } | undefined>(undefined);
+  // Dialog „Nový odběratel / objednatel“ nad rozepsaným podkladem (Zrušit vrátí zpět beze ztráty).
+  const [newPartnerFor, setNewPartnerFor] = React.useState<'odberatel' | 'objednatel' | undefined>(undefined);
   const [fOrdererPick, setFOrdererPick] = React.useState<{ id?: number; name: string } | undefined>(undefined);
   const [fLines, setFLines] = React.useState<LineForm[]>([emptyLine()]);
   const [fVat, setFVat] = React.useState(21);
@@ -273,7 +279,11 @@ export const InvoicePanel: React.FC<InvoicePanelProps> = ({ isOpen, invoiceId, p
     .filter((p) => p.isActive)
     .slice()
     .sort((a, b) => a.name.localeCompare(b.name, 'cs-CZ'))
-    .map((p) => ({ key: p.id, text: p.name }));
+    .map((p): IDropdownOption => ({ key: p.id, text: p.name }));
+  // První položka: založit nového partnera přímo odsud (dialog nad rozepsaným podkladem).
+  const newPartnerOption = (text: string): IDropdownOption => ({ key: NEW_PARTNER_KEY, text, styles: { optionText: { color: RES.blue, fontWeight: 600 } } } as IDropdownOption);
+  const customerOptions = [newPartnerOption('+ Založit nového odběratele…'), ...partnerOptions];
+  const ordererOptions = [newPartnerOption('+ Založit nového objednatele…'), ...partnerOptions];
   const pickPartner = (id: number | string | undefined): { id: number; name: string } | undefined => {
     const p = partners.filter((x) => x.id === id)[0];
     return p ? { id: p.id, name: p.name } : undefined;
@@ -1007,10 +1017,14 @@ export const InvoicePanel: React.FC<InvoicePanelProps> = ({ isOpen, invoiceId, p
                   required
                   allowFreeform={false}
                   autoComplete="on"
-                  options={partnerOptions}
+                  options={customerOptions}
                   selectedKey={customer ? customer.id : null}
                   placeholder={fProject && !projectCustomerName ? 'Projekt nemá zákazníka — vyberte odběratele' : 'Vyberte odběratele'}
                   onChange={(_, o) => {
+                    if (o && o.key === NEW_PARTNER_KEY) {
+                      setNewPartnerFor('odberatel');
+                      return;
+                    }
                     const p = o ? pickPartner(o.key as number) : undefined;
                     if (p) {
                       setFCustomerPick(p.name === projectCustomerName ? undefined : p);
@@ -1021,6 +1035,24 @@ export const InvoicePanel: React.FC<InvoicePanelProps> = ({ isOpen, invoiceId, p
                     }
                   }}
                 />
+                {newPartnerFor && (
+                  <NewPartnerDialog
+                    title={newPartnerFor === 'odberatel' ? 'Nový odběratel' : 'Nový objednatel'}
+                    suggestedName=""
+                    initialKinds={{ customer: true, supplier: false, serviceSupplier: false }}
+                    onClose={() => setNewPartnerFor(undefined)}
+                    onCreated={(p) => {
+                      const forField = newPartnerFor;
+                      setNewPartnerFor(undefined);
+                      setPartners((list) => [...list, p]);
+                      if (forField === 'odberatel') {
+                        setFCustomerPick(p.name === projectCustomerName ? undefined : { id: p.id, name: p.name });
+                      } else {
+                        setFOrdererPick(p.name === projectCustomerName ? undefined : { name: p.name });
+                      }
+                    }}
+                  />
+                )}
                 {fCustomerPick && (
                   <Link onClick={() => setFCustomerPick(undefined)} styles={{ root: { fontSize: 12 } }}>
                     Vrátit na zákazníka projektu{projectCustomerName ? ` (${projectCustomerName})` : ''}
@@ -1032,13 +1064,17 @@ export const InvoicePanel: React.FC<InvoicePanelProps> = ({ isOpen, invoiceId, p
                   label="Objednatel (kdo plnění objednal)"
                   allowFreeform={false}
                   autoComplete="on"
-                  options={partnerOptions}
+                  options={ordererOptions}
                   selectedKey={(() => {
                     const p = ordererName ? partners.filter((x) => x.name === ordererName)[0] : undefined;
                     return p ? p.id : null;
                   })()}
                   placeholder="Vyberte objednatele"
                   onChange={(_, o) => {
+                    if (o && o.key === NEW_PARTNER_KEY) {
+                      setNewPartnerFor('objednatel');
+                      return;
+                    }
                     const p = o ? pickPartner(o.key as number) : undefined;
                     if (p) {
                       setFOrdererPick(p.name === projectCustomerName ? undefined : { name: p.name });

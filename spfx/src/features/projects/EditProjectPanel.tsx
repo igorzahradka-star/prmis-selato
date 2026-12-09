@@ -314,6 +314,7 @@ export const EditProjectPanel: React.FC<EditProjectPanelProps> = ({
             setCustomerId(undefined);
             setCustomerName(n);
           }}
+          onCreated={(p) => setPartners((list) => [...list, p].sort((x, y) => x.name.localeCompare(y.name, 'cs')))}
         />
 
         <Dropdown

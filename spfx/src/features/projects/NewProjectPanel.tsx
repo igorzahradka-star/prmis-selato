@@ -266,6 +266,7 @@ export const NewProjectPanel: React.FC<NewProjectPanelProps> = ({ isOpen, onDism
             setCustomerId(undefined);
             setCustomerName(n);
           }}
+          onCreated={(p) => setPartners((list) => [...list, p].sort((x, y) => x.name.localeCompare(y.name, 'cs')))}
         />
 
         <Dropdown
