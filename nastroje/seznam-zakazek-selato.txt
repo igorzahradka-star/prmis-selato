@@ -60,7 +60,7 @@
 26ZA00035_CWS_Rekonstrukce řízení odtahu
 26ZA00036_EGE_Zabíhadlo - výroba rozvaděčů
 26ZA00037_PUSCHEL_TI Automotive 18350 (VA12)
-26ZA00038_FLAMELOGY_Rozvaděče kotelna Liberec
+26ZA00038_FLAMELOGY_ Rozvaděče kotelna Liberec
 26ZA00039_GLS_DEPO České Budějovice
 26ZA00040_APIO_Lakovací boxy_rozvaděč
 26ZA00041_EBERHARD_ZOEWIE 1_Kartomat (stará linka)
