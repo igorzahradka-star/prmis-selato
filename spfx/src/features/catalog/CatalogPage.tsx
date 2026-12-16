@@ -5,7 +5,8 @@
 
 import * as React from 'react';
 import { DefaultButton, IconButton, PrimaryButton } from '@fluentui/react/lib/Button';
-import { DetailsList, DetailsListLayoutMode, IColumn, SelectionMode } from '@fluentui/react/lib/DetailsList';
+import { DetailsListLayoutMode, IColumn, SelectionMode } from '@fluentui/react/lib/DetailsList';
+import { ConfigurableList } from '../../ui/components/ConfigurableList';
 import { Dialog, DialogFooter, DialogType } from '@fluentui/react/lib/Dialog';
 import { MessageBar, MessageBarType } from '@fluentui/react/lib/MessageBar';
 import { SearchBox } from '@fluentui/react/lib/SearchBox';
@@ -83,7 +84,7 @@ export const CatalogPage: React.FC = () => {
       {list && list.length === 0 && <MessageBar messageBarType={MessageBarType.info}>Kusovník je zatím prázdný. Položky se do něj ukládají z rozpočtu projektu (⋯ → Uložit do kusovníku).</MessageBar>}
       {list && list.length > 0 && (
         <div style={{ background: RES.white, border: `1px solid ${RES.grayBlue}`, borderRadius: 4 }}>
-          <DetailsList items={shown} columns={columns} selectionMode={SelectionMode.none} layoutMode={DetailsListLayoutMode.justified} compact ariaLabelForGrid="Kusovník" />
+          <ConfigurableList tableId="catalog" lockedColumns={['description']} items={shown} columns={columns} selectionMode={SelectionMode.none} layoutMode={DetailsListLayoutMode.justified} compact ariaLabelForGrid="Kusovník" />
           {shown.length === 0 && <div style={{ padding: 12, fontSize: 13, color: RES.gray }}>Nic nenalezeno.</div>}
         </div>
       )}

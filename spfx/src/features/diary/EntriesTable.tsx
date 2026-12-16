@@ -3,7 +3,8 @@
  */
 
 import * as React from 'react';
-import { DetailsList, DetailsListLayoutMode, IColumn, SelectionMode } from '@fluentui/react/lib/DetailsList';
+import { DetailsListLayoutMode, IColumn, SelectionMode } from '@fluentui/react/lib/DetailsList';
+import { ConfigurableList } from '../../ui/components/ConfigurableList';
 import { Link } from '@fluentui/react/lib/Link';
 
 import { buildHash, RouteName } from '../../ui/router';
@@ -71,7 +72,7 @@ export const EntriesTable: React.FC<EntriesTableProps> = ({ entries, onOpen, hid
   ];
 
   return (
-    <DetailsList
+    <ConfigurableList tableId={protocols ? 'diary.protocols' : 'diary.entries'} lockedColumns={['no']}
       items={entries}
       columns={columns}
       selectionMode={SelectionMode.none}

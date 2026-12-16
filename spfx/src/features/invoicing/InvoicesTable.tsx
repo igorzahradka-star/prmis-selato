@@ -4,7 +4,8 @@
  */
 
 import * as React from 'react';
-import { DetailsList, DetailsListLayoutMode, IColumn, SelectionMode } from '@fluentui/react/lib/DetailsList';
+import { DetailsListLayoutMode, IColumn, SelectionMode } from '@fluentui/react/lib/DetailsList';
+import { ConfigurableList } from '../../ui/components/ConfigurableList';
 import { Link } from '@fluentui/react/lib/Link';
 
 import { buildHash, RouteName } from '../../ui/router';
@@ -136,7 +137,7 @@ export const InvoicesTable: React.FC<InvoicesTableProps> = ({ invoices, onOpen, 
   ];
 
   return (
-    <DetailsList
+    <ConfigurableList tableId="invoices" lockedColumns={['number']}
       items={items}
       columns={columns}
       selectionMode={SelectionMode.none}

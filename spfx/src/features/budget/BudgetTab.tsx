@@ -83,13 +83,17 @@ const StatusBadge: React.FC<{ status: BudgetStatus }> = ({ status }) => (
   <span style={{ background: STATUS_COLOR[status].bg, color: STATUS_COLOR[status].fg, borderRadius: 10, padding: '2px 10px', fontSize: 12, fontWeight: 600 }}>{status}</span>
 );
 
-const Tile: React.FC<{ label: string; value: string; hint?: string; warn?: boolean }> = ({ label, value, hint, warn }) => (
-  <div style={{ background: RES.white, border: `1px solid ${RES.grayBlue}`, borderLeft: `4px solid ${warn ? RES.red : RES.green}`, borderRadius: 4, padding: '8px 12px', minWidth: 150, flex: '1 1 150px' }}>
+/** Dlaždice souhrnu. Zelený proužek se nekreslí, červený jen u varování; ztlumená (plán) je šedá, ale stejně velká. */
+const Tile: React.FC<{ label: string; value: string; hint?: string; warn?: boolean; muted?: boolean }> = ({ label, value, hint, warn, muted }) => (
+  <div style={{ background: muted ? RES.background : RES.white, border: `1px solid ${RES.grayBlue}`, borderLeft: warn ? `4px solid ${RES.red}` : `1px solid ${RES.grayBlue}`, borderRadius: 4, padding: warn ? '8px 12px' : '8px 12px 8px 15px', minWidth: 0 }}>
     <div style={{ fontSize: 12, color: RES.gray }}>{label}</div>
-    <div style={{ fontSize: 18, fontWeight: 600, color: RES.navy }}>{value}</div>
+    <div style={{ fontSize: 18, fontWeight: 600, color: muted ? RES.gray : RES.navy }}>{value}</div>
     {hint && <div style={{ fontSize: 11, color: warn ? RES.red : RES.gray }}>{hint}</div>}
   </div>
 );
+
+/** Řádek souhrnu: tři stejně široké sloupce, aby se plán, prognóza a semafor zarovnaly pod sebe. */
+const TILE_ROW: React.CSSProperties = { display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 10, margin: '0 0 6px' };
 
 type DialogState = { kind: 'approve' | 'reject'; text: string; /** Nový stav projektu při schválení (jen když dosavadní stav schválený rozpočet nepřipouští). */ status?: ProjectStatus } | { kind: 'group'; group: BudgetGroup } | { kind: 'newGroup'; name: string; type: GroupKind } | undefined;
 
@@ -571,17 +575,18 @@ export const BudgetTab: React.FC<{ project: Project; /** Stav projektu se při s
           )}
           {!overhead && (
             <>
-          <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', margin: '10px 0 6px' }}>
-            <Tile label={`Nákup – plán (${report.label})`} value={formatMoney(totals.cost, report.currency)} hint="součet plánu nákupu" />
-            <Tile label={`Tržby – plán / smluvní cena (${report.label})`} value={formatMoney(totals.sale, report.currency)} hint="součet plánu výnosů, bez DPH" warn={totals.sale <= 0} />
+          <div style={{ ...TILE_ROW, marginTop: 10 }}>
+            <Tile label={`Nákup – plán (${report.label})`} value={formatMoney(totals.cost, report.currency)} hint="součet plánu nákupu" muted />
+            <Tile label={`Tržby – plán / smluvní cena (${report.label})`} value={formatMoney(totals.sale, report.currency)} hint="součet plánu výnosů, bez DPH" warn={totals.sale <= 0} muted />
             <Tile
               label="Marže – plán"
               value={`${totals.plannedMargin.percent !== undefined ? pct(totals.plannedMargin.percent) : '—'} · ${formatMoney(totals.plannedMargin.amount, report.currency)}`}
               hint={approvedM && approvedM.percent !== undefined ? `zafixováno schválením: ${pct(approvedM.percent)}` : 'rozpočet ještě nebyl schválen'}
               warn={totals.plannedMargin.percent === undefined || totals.plannedMargin.percent < settings.budget.marginYellowPercent}
+              muted
             />
           </div>
-          <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', margin: '0 0 6px' }}>
+          <div style={TILE_ROW}>
             <Tile label={`Nákup – prognóza (${report.label})`} value={formatMoney(totals.forecast, report.currency)} hint="ruční prognóza, jinak plán; nejméně objednáno a nakoupeno" warn={totals.forecast > totals.cost} />
             <Tile label={`Tržby – prognóza (${report.label})`} value={formatMoney(totals.revenueForecast, report.currency)} hint={`vyfakturováno ${formatMoney(totals.revenueInvoiced, report.currency)}`} />
             <Tile
@@ -596,14 +601,17 @@ export const BudgetTab: React.FC<{ project: Project; /** Stav projektu se při s
               }
               warn={totals.forecastMargin.percent === undefined || totals.forecastMargin.percent < settings.budget.marginYellowPercent}
             />
-            <SemaphoreTile view={semaphore} settings={settings.budget} />
           </div>
-          <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', margin: '0 0 10px' }}>
-            <Tile label={`Nakoupeno (${report.label})`} value={formatMoney(totals.actual, report.currency)} hint="součet nakoupeného a odpracovaného" />
-            <Tile label={`Zbývá nakoupit (${report.label})`} value={formatMoney(totals.remaining, report.currency)} hint="plán nákupu − nakoupeno" warn={totals.remaining < 0} />
-            <div style={{ background: RES.white, border: `1px solid ${RES.grayBlue}`, borderLeft: `4px solid ${totals.spentPercent > 100 ? RES.red : RES.green}`, borderRadius: 4, padding: '8px 12px', minWidth: 150, flex: '2 1 300px' }} title="Prostavěnost = nakoupeno / plán nákupu">
+          <div style={{ ...TILE_ROW, marginBottom: 10 }}>
+            <SemaphoreTile view={semaphore} settings={settings.budget} />
+            <div style={{ background: RES.white, border: `1px solid ${RES.grayBlue}`, borderLeft: totals.spentPercent > 100 ? `4px solid ${RES.red}` : `1px solid ${RES.grayBlue}`, borderRadius: 4, padding: totals.spentPercent > 100 ? '8px 12px' : '8px 12px 8px 15px', minWidth: 0, gridColumn: semaphore ? 'span 2' : 'span 3' }} title="Prostavěnost = nakoupeno / plán nákupu">
               <div style={{ fontSize: 12, color: RES.gray }}>Prostavěnost</div>
-              <div style={{ fontSize: 18, fontWeight: 600, color: RES.navy }}>{pct(totals.spentPercent)}</div>
+              <div style={{ fontSize: 18, fontWeight: 600, color: RES.navy }}>
+                {pct(totals.spentPercent)}
+                <span style={{ fontSize: 12, fontWeight: 400, color: RES.gray, marginLeft: 8 }}>
+                  nakoupeno {formatMoney(totals.actual, report.currency)} z plánu {formatMoney(totals.cost, report.currency)}
+                </span>
+              </div>
               <div style={{ height: 8, background: RES.background, borderRadius: 4, marginTop: 4, overflow: 'hidden' }}>
                 <div style={{ width: `${Math.min(100, totals.spentPercent)}%`, height: '100%', background: totals.spentPercent > 100 ? RES.red : RES.blue }} />
               </div>
@@ -910,7 +918,7 @@ const SemaphoreTile: React.FC<{ view: ReturnType<typeof computeSemaphore> | unde
       ? 'bez výnosů nebo rozpočtu nejde marži spočítat'
       : `aktuální marže ${view.marginPercent !== undefined ? pct(view.marginPercent) : '—'} · zelená od ${settings.marginGreenPercent} %, světle zelená od ${settings.marginLightGreenPercent} %, žlutá od ${settings.marginYellowPercent} %`;
   return (
-    <div style={{ background: RES.white, border: `1px solid ${RES.grayBlue}`, borderLeft: `4px solid ${color}`, borderRadius: 4, padding: '8px 12px', minWidth: 150, flex: '2 1 280px' }}>
+    <div style={{ background: RES.white, border: `1px solid ${RES.grayBlue}`, borderLeft: `4px solid ${color}`, borderRadius: 4, padding: '8px 12px', minWidth: 0 }}>
       <div style={{ fontSize: 12, color: RES.gray }}>Semafor rozpočtu</div>
       <div style={{ fontSize: 18, fontWeight: 600, color: RES.navy }}>
         <span style={{ display: 'inline-block', width: 12, height: 12, borderRadius: 6, background: color, marginRight: 8 }} />

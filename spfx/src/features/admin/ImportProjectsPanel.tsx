@@ -12,7 +12,8 @@
 
 import * as React from 'react';
 import { Panel, PanelType } from '@fluentui/react/lib/Panel';
-import { DetailsList, DetailsListLayoutMode, IColumn, SelectionMode } from '@fluentui/react/lib/DetailsList';
+import { DetailsListLayoutMode, IColumn, SelectionMode } from '@fluentui/react/lib/DetailsList';
+import { ConfigurableList } from '../../ui/components/ConfigurableList';
 import { PrimaryButton, DefaultButton } from '@fluentui/react/lib/Button';
 import { Spinner, SpinnerSize } from '@fluentui/react/lib/Spinner';
 import { MessageBar, MessageBarType } from '@fluentui/react/lib/MessageBar';
@@ -382,7 +383,7 @@ export const ImportProjectsPanel: React.FC<ImportProjectsPanelProps> = ({
         )}
 
         {plan && (
-          <DetailsList
+          <ConfigurableList tableId="admin.importProjects" lockedColumns={['folderName','projectNumber']}
             items={plan.candidates}
             columns={columns}
             selectionMode={SelectionMode.none}

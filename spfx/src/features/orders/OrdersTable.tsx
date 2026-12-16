@@ -4,7 +4,8 @@
  */
 
 import * as React from 'react';
-import { DetailsList, DetailsListLayoutMode, IColumn, SelectionMode } from '@fluentui/react/lib/DetailsList';
+import { DetailsListLayoutMode, IColumn, SelectionMode } from '@fluentui/react/lib/DetailsList';
+import { ConfigurableList } from '../../ui/components/ConfigurableList';
 import { Link } from '@fluentui/react/lib/Link';
 
 import { buildHash, RouteName } from '../../ui/router';
@@ -155,7 +156,7 @@ export const OrdersTable: React.FC<OrdersTableProps> = ({ orders, onOpen, hidePr
   ];
 
   return (
-    <DetailsList
+    <ConfigurableList tableId="orders" lockedColumns={['number','subject']}
       items={items}
       columns={columns}
       selectionMode={SelectionMode.none}

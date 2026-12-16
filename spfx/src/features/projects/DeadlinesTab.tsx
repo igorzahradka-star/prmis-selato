@@ -9,7 +9,8 @@
  */
 
 import * as React from 'react';
-import { DetailsList, DetailsListLayoutMode, IColumn, SelectionMode } from '@fluentui/react/lib/DetailsList';
+import { DetailsListLayoutMode, IColumn, SelectionMode } from '@fluentui/react/lib/DetailsList';
+import { ConfigurableList } from '../../ui/components/ConfigurableList';
 import { Panel, PanelType } from '@fluentui/react/lib/Panel';
 import { TextField } from '@fluentui/react/lib/TextField';
 import { Dropdown, IDropdownOption } from '@fluentui/react/lib/Dropdown';
@@ -231,7 +232,7 @@ export const DeadlinesTab: React.FC<{ project: Project; onChanged?: () => void }
       )}
 
       {tasks && tasks.length > 0 && (
-        <DetailsList
+        <ConfigurableList tableId="project.deadlines" lockedColumns={['title']}
           items={tasks}
           columns={columns}
           selectionMode={SelectionMode.none}

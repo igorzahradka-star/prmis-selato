@@ -14,7 +14,8 @@
  */
 
 import * as React from 'react';
-import { DetailsList, DetailsListLayoutMode, IColumn, SelectionMode } from '@fluentui/react/lib/DetailsList';
+import { DetailsListLayoutMode, IColumn, SelectionMode } from '@fluentui/react/lib/DetailsList';
+import { ConfigurableList } from '../../ui/components/ConfigurableList';
 import { Spinner, SpinnerSize } from '@fluentui/react/lib/Spinner';
 import { MessageBar, MessageBarType } from '@fluentui/react/lib/MessageBar';
 import { DefaultButton } from '@fluentui/react/lib/Button';
@@ -156,7 +157,7 @@ export const DocumentsTab: React.FC<{ project: Project }> = ({ project }) => {
       )}
 
       {files && files.length > 0 && (
-        <DetailsList
+        <ConfigurableList tableId="project.documents" lockedColumns={['name']}
           items={files}
           columns={columns}
           selectionMode={SelectionMode.none}

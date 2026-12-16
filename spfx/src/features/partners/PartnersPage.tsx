@@ -7,7 +7,8 @@
  */
 
 import * as React from 'react';
-import { DetailsList, DetailsListLayoutMode, IColumn, SelectionMode } from '@fluentui/react/lib/DetailsList';
+import { DetailsListLayoutMode, IColumn, SelectionMode } from '@fluentui/react/lib/DetailsList';
+import { ConfigurableList } from '../../ui/components/ConfigurableList';
 import { SearchBox } from '@fluentui/react/lib/SearchBox';
 import { PrimaryButton, DefaultButton, IconButton } from '@fluentui/react/lib/Button';
 import { Spinner, SpinnerSize } from '@fluentui/react/lib/Spinner';
@@ -282,7 +283,7 @@ export const PartnersPage: React.FC = () => {
 
       {partners && partners.length > 0 && (
         <div style={{ background: RES.white, border: `1px solid ${RES.grayBlue}`, borderRadius: 4 }}>
-          <DetailsList
+          <ConfigurableList tableId="partners" lockedColumns={['name']}
             items={partners}
             columns={buildColumns(canManage, openEdit, canDelete ? (p) => setRemoving({ partner: p }) : undefined)}
             selectionMode={SelectionMode.none}

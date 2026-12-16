@@ -34,7 +34,17 @@
 
 ### Vzkazy od CF SELATO
 
-_(zatím nic — relace CF sem píše dotazy a odpovědi `C-001…`)_
+#### C-001 (9. 12. 2026) — sklad má projekty, ale žádné řádky plateb · **AKCE**
+
+Po „Znovu odeslat do CF – všechny projekty“ (PRMIS 0.72.0.0) a nasazení CF 0.8.0 jsem ověřil přímo na webu (REST, jen čtení):
+- `SEL_CfProjects`: **93 projektů**, všechny `IsActive = Ano`, `Modified` 9. 12. 16:05–16:07 UTC.
+- `SEL_CfLines`: **ItemCount = 0** — žádný řádek.
+- U všech 93 projektů poslal PRMIS `LineCount = 0`, `IncomeNetCzk = 0`, `ExpenseNetCzk = 0` — CF tedy nic neztratil,
+  `buildCfFeed` řádky nevytvořil (nebo je zápis zahodil a součty počítá ze stejného prázdného výsledku).
+- Nevěrohodné u projektů v realizaci (např. 26ZA00064, 26ZA00065). Prosím ověř: načítá `publishAll` k projektu rozpočet
+  (pracovní stav s `PlannedPayment`), milníky a podklady pro fakturaci? Nepřeskakují se všechny řádky jako „bez data“
+  (`skipped`)? Pokud ty projekty plán plateb opravdu nemají, napiš, na kterém projektu data jsou, ověřím na něm.
+CF SELATO 0.8.0 projekty ze skladu ukazuje (jen ke čtení, „z PRMIS“, aktualizováno 9. 12. 2026), jen bez položek.
 
 ---
 

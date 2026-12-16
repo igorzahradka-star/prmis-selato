@@ -6,7 +6,7 @@
  */
 
 import * as React from 'react';
-import { DetailsList, DetailsListLayoutMode, IColumn, SelectionMode } from '@fluentui/react/lib/DetailsList';
+import { DetailsListLayoutMode, IColumn, SelectionMode } from '@fluentui/react/lib/DetailsList';
 import { SearchBox } from '@fluentui/react/lib/SearchBox';
 import { Dropdown, IDropdownOption } from '@fluentui/react/lib/Dropdown';
 import { DefaultButton, PrimaryButton } from '@fluentui/react/lib/Button';
@@ -20,7 +20,8 @@ import { PAGE_SIZE_ALL, effectivePageSize, pageSizeChoices, pageSlice } from '..
 import { projectFigures } from '../../core/projectFigures';
 import { isHiddenByDefault, quickStatusChange } from '../../core/projectStatus';
 import { Toggle } from '@fluentui/react/lib/Toggle';
-import { isCustomOrder, moveColumn, orderColumns } from '../../core/columnOrder';
+import { orderColumns } from '../../core/columnOrder';
+import { ConfigurableList } from '../../ui/components/ConfigurableList';
 import { StatusSelect } from './StatusSelect';
 import { RES, LAYOUT } from '../../ui/theme';
 import { buildHash, RouteName } from '../../ui/router';
@@ -102,7 +103,6 @@ export const DashboardPage: React.FC = () => {
   const [sort, setSort] = React.useState<{ key: ProjectSortKey; descending: boolean }>(
     savedView ? savedView.sort : DEFAULT_SORT
   );
-  const [columnOrder, setColumnOrder] = React.useState<string[] | undefined>(() => loadColumnOrder(user.loginName));
   const [busyNumber, setBusyNumber] = React.useState<string | undefined>(undefined);
   const [page, setPage] = React.useState(0);
   // Počet projektů na stránku: volba uživatele (pamatuje se v jeho prohlížeči), jinak hodnota z Nastavení (výchozí 20).
@@ -215,10 +215,9 @@ export const DashboardPage: React.FC = () => {
       (key) =>
         setSort((cur) => (cur.key === key ? { key, descending: !cur.descending } : { key, descending: false }))
     ),
-    columnOrder,
+    undefined,
     DEFAULT_COLUMN_ORDER
   );
-  const customColumns = isCustomOrder(columnOrder, DEFAULT_COLUMN_ORDER, DEFAULT_COLUMN_ORDER);
 
   const statusOptions: IDropdownOption[] = Object.keys(ProjectStatus).map((k) => ({
     key: ProjectStatus[k as keyof typeof ProjectStatus],
@@ -354,37 +353,14 @@ export const DashboardPage: React.FC = () => {
         </MessageBar>
       )}
 
-      {projects && projects.length > 0 && customColumns && (
-        <div style={{ margin: '0 0 6px', fontSize: 12 }}>
-          Pořadí sloupců je upravené.{' '}
-          <Link
-            onClick={() => {
-              setColumnOrder(undefined);
-              saveColumnOrder(user.loginName, undefined);
-            }}
-          >
-            Obnovit výchozí pořadí
-          </Link>
-        </div>
-      )}
-
       {projects && projects.length > 0 && (
         <StickyHScroll scrollSelector=".ms-DetailsList">
-          <DetailsList
+          <ConfigurableList
+            tableId="projects"
+            lockedColumns={['number', 'title']}
+            legacyOrderKey={columnOrderKey(user.loginName)}
             items={shown ? shown.items : []}
             columns={displayedColumns}
-            columnReorderOptions={{
-              // Přetažením záhlaví si každý uloží pořadí sloupců po svém.
-              onColumnDrop: ({ draggedIndex, targetIndex }) => {
-                const next = moveColumn(
-                  displayedColumns.map((c) => c.key),
-                  draggedIndex,
-                  targetIndex
-                );
-                setColumnOrder(next);
-                saveColumnOrder(user.loginName, next);
-              }
-            }}
             selectionMode={SelectionMode.none}
             layoutMode={DetailsListLayoutMode.justified}
             compact
@@ -716,27 +692,6 @@ function savePageSize(loginName: string, size: number): void {
   }
 }
 
-function loadColumnOrder(loginName: string): string[] | undefined {
-  try {
-    const raw = window.localStorage.getItem(columnOrderKey(loginName));
-    const parsed: unknown = raw ? JSON.parse(raw) : undefined;
-    return Array.isArray(parsed) && parsed.every((k) => typeof k === 'string') ? (parsed as string[]) : undefined;
-  } catch {
-    return undefined;
-  }
-}
-
-function saveColumnOrder(loginName: string, order: string[] | undefined): void {
-  try {
-    if (order) {
-      window.localStorage.setItem(columnOrderKey(loginName), JSON.stringify(order));
-    } else {
-      window.localStorage.removeItem(columnOrderKey(loginName));
-    }
-  } catch {
-    // Bez úložiště se pořadí jen nezapamatuje.
-  }
-}
 
 /**
  * Název projektu pro tabulku — bez čísla na začátku, to je už ve svém sloupci.

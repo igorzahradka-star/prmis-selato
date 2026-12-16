@@ -12,7 +12,8 @@
 
 import * as React from 'react';
 import { Pivot, PivotItem } from '@fluentui/react/lib/Pivot';
-import { DetailsList, DetailsListLayoutMode, IColumn, SelectionMode } from '@fluentui/react/lib/DetailsList';
+import { DetailsListLayoutMode, IColumn, SelectionMode } from '@fluentui/react/lib/DetailsList';
+import { ConfigurableList } from '../../ui/components/ConfigurableList';
 import { TextField } from '@fluentui/react/lib/TextField';
 import { PrimaryButton, DefaultButton, IconButton } from '@fluentui/react/lib/Button';
 import { Spinner, SpinnerSize } from '@fluentui/react/lib/Spinner';
@@ -387,7 +388,7 @@ const PeopleTable: React.FC<{ people: PersonRoles[] }> = ({ people }) => {
 
   return (
     <div style={{ marginTop: 16 }}>
-      <DetailsList
+      <ConfigurableList tableId="admin.users" lockedColumns={['person']}
         items={people}
         columns={columns}
         selectionMode={SelectionMode.none}

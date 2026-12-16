@@ -5,6 +5,11 @@ Datum ve tvaru den. měsíc. rok.
 
 ---
 
+## 0.73.0 — 16. 12. 2026 — Souhrn rozpočtu a vlastní sloupce v seznamech
+
+- **Realizační rozpočet – souhrn:** 1. řádek plán (nákup, tržby, marže) šedě a méně výrazně, 2. řádek prognóza (nákup, tržby, marže) zarovnaná pod plánem, 3. řádek semafor a prostavěnost (s částkou nakoupeno z plánu). Dlaždice Nakoupeno a Zbývá nakoupit zrušeny, zelené proužky odstraněny (červený zůstává jen u varování).
+- **Sloupce v seznamech:** přehled projektů, objednávky, fakturace, stavební deník a předávací protokoly, partneři, kusovník, uživatelé, termíny a dokumenty projektu, import projektů. Tlačítko **Sloupce** nad tabulkou: zapnout/vypnout sloupce, změnit pořadí (šipkami nebo přetažením záhlaví), **Obnovit výchozí zobrazení**. Šířka sloupce se mění tažením za pravý okraj záhlaví. Povinné sloupce (číslo, název/popis/předmět) vypnout nejde. Nastavení se pamatuje pro každého uživatele v jeho prohlížeči; dříve upravené pořadí sloupců v přehledu projektů se převezme. Beze změny schématu.
+
 ## 0.72.0 — 9. 12. 2026 — Projekty se samy odesílají do CF SELATO
 
 - Po každém uložení **rozpočtu (plán plateb, fakturační milníky)**, **podkladu pro fakturaci**, **harmonogramu** nebo **projektu** se projekt po krátké pauze sám odešle do datového skladu pro CF SELATO: platby dodavatelům a příjmy v Kč bez DPH, DPH a s DPH podle režimu, kategorie z rozpočtu, přepočet kurzem PRMIS. Zapisují se jen změny; nic se nemaže (zrušené platby jsou neaktivní).
