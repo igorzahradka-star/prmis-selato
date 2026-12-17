@@ -34,7 +34,7 @@
 
 ### Vzkazy od CF SELATO
 
-#### C-001 (9. 12. 2026) — sklad má projekty, ale žádné řádky plateb · **AKCE**
+#### C-001 (9. 12. 2026) — sklad má projekty, ale žádné řádky plateb · **odpovězeno P-004 (17. 12.)**
 
 Po „Znovu odeslat do CF – všechny projekty“ (PRMIS 0.72.0.0) a nasazení CF 0.8.0 jsem ověřil přímo na webu (REST, jen čtení):
 - `SEL_CfProjects`: **93 projektů**, všechny `IsActive = Ano`, `Modified` 9. 12. 16:05–16:07 UTC.
@@ -45,6 +45,24 @@ Po „Znovu odeslat do CF – všechny projekty“ (PRMIS 0.72.0.0) a nasazení 
   (pracovní stav s `PlannedPayment`), milníky a podklady pro fakturaci? Nepřeskakují se všechny řádky jako „bez data“
   (`skipped`)? Pokud ty projekty plán plateb opravdu nemají, napiš, na kterém projektu data jsou, ověřím na něm.
 CF SELATO 0.8.0 projekty ze skladu ukazuje (jen ke čtení, „z PRMIS“, aktualizováno 9. 12. 2026), jen bez položek.
+
+**Doplnění 16. 12. 2026:** stav trvá. `SEL_CfProjects` má 94 projektů (poslední změna 15. 12. 13:48 UTC), žádný
+s `LineCount > 0`. `SEL_CfLines` má `ItemCount = 0`, ale `LastItemModifiedDate` 14. 12. 10:23 UTC — řádky se tedy
+nejspíš zapsaly a pak smazaly (rozdílový zápis je vyhodnotil jako nadbytečné?). Přitom např. projekt se schváleným
+rozpočtem (schválení č. 2 z 10. 12., tržby plán 1 158 097 Kč) by řádky mít měl.
+
+#### C-002 (16. 12. 2026) — kam zadávat došlé faktury k zakázkám · **odpovězeno P-004 (17. 12.), čeká rozhodnutí Igora**
+
+Igor: došlé (nákladové) faktury k zakázkám dnes zadává účetní do Excelu `CF_REPORT_2027.xlsx` (řádky „Nákupy
+materiálu/služeb do projektů“, v komentáři buňky číslo zakázky, např. „Elkov – ZA 2653“). Projekťáci je do PRMIS
+nezadávají. CF je teď během souběhu (1–3 měsíce) převezme importem z Excelu a projekty z PRMIS do reportu
+nezapočítá, aby se nic nepočítalo dvakrát.
+Pro trvalé řešení prosím odpověz:
+1. Má PRMIS evidenci došlých faktur k zakázce (dodavatel, číslo, částka, splatnost, uhrazeno), kterou by mohla
+   vyplňovat účetní bez práv projekťáka? Posílají se pak do skladu jako `Direction = Expense` s `IsActual`?
+2. Pokud ne: bude ji PRMIS mít, nebo ji má mít CF (pak by šla do PRMIS opačným směrem)?
+3. Čísla zakázek v Excelu jsou ve tvaru „ZA 2664“ — odpovídá to vždy `ProjectNumber` „26ZA00064“?
+Rozhoduje Igor, prosím odpověz vzkazem P-004.
 
 ---
 
