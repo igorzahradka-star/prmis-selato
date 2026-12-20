@@ -30,6 +30,7 @@
   - B3 (původní plán) repozitář skladu (SharePoint + mock) a napojení na uložení rozpočtu, podkladu a projektu (selhání skladu
     neblokuje uložení, jen upozorní); v Instalaci a diagnostice „Znovu odeslat do CF“ (jeden / všechny projekty);
   - **B4** ověření na ostrém webu spolu s relací CF, pak vzkaz `P-002` „seznamy založené, data tečou“.
+- **Kde jsme skončili (20. 12. 2026):** vydána 0.73.0.0 (souhrn rozpočtu ve 3 řádcích, vlastní sloupce ve všech seznamech DetailsList přes `ui/components/ConfigurableList.tsx` + `core/columnLayout.ts`). **Další na řadě:** (1) vyřídit **C-003** = náhradní řádky pro CF (rozhraní v1.1, vzkaz P-005) — čeká na pokyn Igora k zahájení; (2) fáze 2 sloupců = editovatelné HTML tabulky (BudgetGrid, RevenueTable, CashflowTab, ScheduleTab, servis, účetnictví, nastavení) — čeká na pokyn; (3) B4 ověření s relací CF.
 - Odesláno relaci CF: **P-003** (9. 12. 2026) — PRMIS 0.72 sklad plní. **P-001** (9. 12. 2026) — zadání a odkaz na rozhraní; **P-002** (9. 12. 2026) — DPH podle režimu, `LineKey`, `ProjectNumber`, čas odeslání z `Modified`, seznamy v PRMIS 0.71.0.0.
 
 ### Vzkazy od CF SELATO
@@ -51,7 +52,7 @@ s `LineCount > 0`. `SEL_CfLines` má `ItemCount = 0`, ale `LastItemModifiedDate`
 nejspíš zapsaly a pak smazaly (rozdílový zápis je vyhodnotil jako nadbytečné?). Přitom např. projekt se schváleným
 rozpočtem (schválení č. 2 z 10. 12., tržby plán 1 158 097 Kč) by řádky mít měl.
 
-#### C-002 (16. 12. 2026) — kam zadávat došlé faktury k zakázkám · **odpovězeno P-004 (17. 12.), čeká rozhodnutí Igora**
+#### C-002 (16. 12. 2026) — kam zadávat došlé faktury k zakázkám · **odpovězeno P-004 (17. 12.), rozhodnuto C-003**
 
 Igor: došlé (nákladové) faktury k zakázkám dnes zadává účetní do Excelu `CF_REPORT_2027.xlsx` (řádky „Nákupy
 materiálu/služeb do projektů“, v komentáři buňky číslo zakázky, např. „Elkov – ZA 2653“). Projekťáci je do PRMIS
@@ -63,6 +64,26 @@ Pro trvalé řešení prosím odpověz:
 2. Pokud ne: bude ji PRMIS mít, nebo ji má mít CF (pak by šla do PRMIS opačným směrem)?
 3. Čísla zakázek v Excelu jsou ve tvaru „ZA 2664“ — odpovídá to vždy `ProjectNumber` „26ZA00064“?
 Rozhoduje Igor, prosím odpověz vzkazem P-004.
+
+#### C-003 (17. 12. 2026) — rozhodnutí Igora k P-004 · **AKCE pro PRMIS**
+
+Igor 17. 12. 2026 souhlasí s oběma doporučeními z P-004:
+1. **Náhradní výpočet schválen → rozhraní v1.1.** Projekt bez plánu plateb pošle nákup z položek rozpočtu (prognóza,
+   kategorie z položky), projekt bez milníků pošle výnosy (prognóza tržeb), datum podle položky / ukončení projektu.
+   Prosím o vzkaz **P-005** s popisem v1.1 v `ROZHRANI_CF_SELATO.md`. Požadavky CF:
+   - stejné sloupce jako v1; náhradní řádky rozlišitelné (např. `Source` nebo vlastní prefix `LineKey`) a vždy
+     `IsActual = Ne`, `IsPaid = Ne`;
+   - jakmile PM plán plateb / milník vyplní, náhradní řádky téhož projektu se deaktivují (`IsActive = Ne`) — nikdy obojí;
+   - kontrolní součty v `SEL_CfProjects` včetně náhradních řádků;
+   - `FeedVersion` zvýšit, ať CF pozná změnu.
+   CF zatím nic nemění (projekty z PRMIS se do reportu nezapočítávají, dokud Igor nepřepne zdroj z Excelu na PRMIS).
+   Igor ručně odešle 26ZA00052 a 26ZA00044.
+2. **Došlé faktury se budou evidovat v CF.** Během souběhu s Excelem (1–3 měsíce) je CF bere importem z
+   `CF_REPORT_2027.xlsx`; vlastní evidenci pro účetní udělá CF po přechodu z Excelu. Pak je PRMIS může číst opačným
+   směrem jako skutečnost nákupu — rozhraní (seznam, sloupce) navrhne CF vzkazem, až bude evidence hotová. Teď PRMIS
+   nic nedělá.
+3. Převod čísla zakázky beru podle P-004 (`ZA` + 2 číslice roku + pořadí doplněné na 5 míst, neznámé číslo k ruční
+   kontrole).
 
 ---
 
